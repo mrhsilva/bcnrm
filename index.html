@@ -109,6 +109,17 @@ dialog::backdrop { background: rgba(20, 30, 22, .35); }
 .fe-btns input.feed { flex: 1; min-width: 220px; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .fe-btns button, .fe-btns label.btn { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
 #laudo-dialog { width: 860px; }
+#libs-dialog { width: 1000px; }
+.lb-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.lb-tabs button { font: inherit; border: 1px solid var(--line); border-bottom: none; background: var(--bg); border-radius: 8px 8px 0 0; padding: 6px 12px; cursor: pointer; color: var(--muted); }
+.lb-tabs button.on { background: #fff; color: var(--ink); font-weight: 600; border-color: var(--accent); }
+.lb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .lb-bar input { flex: 1; min-width: 220px; }
+.lb-bar button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; margin-left: auto; }
+.lb-scroll { max-height: 58vh; } table.lb th { cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: #fff; } table.lb th .u { font-weight: 400; font-size: 10px; color: var(--muted); }
+table.lb td a { color: var(--ink); text-decoration: none; } table.lb td a:hover { color: var(--accent); } table.lb tr.open td { background: #f4f7f2; }
+.lb-detail { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 18px; padding: 6px 4px 10px; font-size: 12px; }
+.lb-detail table { width: 100%; border-collapse: collapse; } .lb-detail td { padding: 1px 2px; border-bottom: 1px solid #efeee8; } .lb-detail td.u { color: var(--muted); font-size: 10.5px; }
+.lb-flash { color: var(--accent); min-height: 1em; margin: 0; }
 .laudo-txt { width: 100%; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
 .laudo-review { display: grid; gap: 8px; }
 .laudo-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
@@ -324,7 +335,7 @@ table.scen td.d { color: var(--muted); white-space: nowrap; font-size: 12px; } t
   <span class="sp"></span>
   <span id="timing"></span>
   <button id="btn-scen" title="Cenários guardados neste aparelho">Meus cenários</button>
-  <button id="btn-lib" title="Criar e editar seus alimentos">Minha biblioteca</button>
+  <button id="btn-lib" title="Ver as bibliotecas NASEM, da planilha e a sua; criar e importar alimentos">Bibliotecas</button>
   <button id="btn-reset" title="Voltar ao exemplo da planilha">Exemplo</button>
   <label class="btn" title="Abrir cenário salvo">Abrir<input id="btn-import" type="file" accept=".json" hidden></label>
   <button id="btn-export" title="Salvar cenário em arquivo">Salvar</button>
@@ -16436,6 +16447,82 @@ function openRLM(buf, fileName) {
 }
 window.bcnrmAbrirRLM = openRLM;
 
+// ------------------------------------------------------------------ navegar pelas bibliotecas (NASEM, planilha, minha)
+const libBrowse = { aba: 'nasem', q: '', tipo: '', sort: 'name', dir: 1, open: null };
+const feedKind = (r) => ((r[1] || 0) >= 50 ? 'vol' : (r[9] || 0) >= 50 || (!(r[3] > 0) && !(r[13] > 0)) ? 'min' : 'conc');
+function openLibBrowser(aba) {
+  if (aba) libBrowse.aba = aba;
+  const dlg = $('#libs-dialog');
+  const close = () => dlg.close();
+  const COLS = [['id', 'Nº', null], ['name', 'Alimento', null], [1, 'Vol.', '% MS'], [2, 'MS', '% MN'], [3, 'PB', '% MS'], [13, 'NDT', '% MS'], [11, 'FDN', '% MS'], [10, 'Amido', '% MS'], [8, 'EE', '% MS'], [0, 'Preço', '/t MN']];
+  const list = () => (libBrowse.aba === 'minha' ? USER_LIB : LIB.filter((f) => (libBrowse.aba === 'planilha') === !!f.user));
+  function useInDiet(f) {
+    if (state.diet.length >= DIET_ROWS) { alert(`A dieta já tem ${DIET_ROWS} alimentos.`); return; }
+    state.diet.push({ id: f.id, name: f.name, pct: 0, comp: f.row.slice() }); optResult = null; renderDiet(); update();
+    flash.textContent = `"${f.name}" entrou na dieta com 0%. Ajuste a % na tabela da dieta.`;
+  }
+  function copyToMine(f) {
+    close();
+    openFeedEditor({ mode: 'new', from: { row: f.row } });
+    setTimeout(() => { const n = $('#feed-dialog .fe-name'); if (n) { n.value = f.name + ' (cópia)'; n.dispatchEvent(new Event('input')); } }, 0);
+  }
+  function detail(f) {
+    const r = f.row;
+    return h('div', { class: 'lb-detail' }, FEED_GROUPS.map(([g, fields]) => h('div', {}, h('b', {}, g),
+      h('table', {}, h('tbody', {}, fields.map(([j, l, u]) => h('tr', {}, h('td', {}, l), h('td', { class: 'n' }, typeof r[j] === 'number' ? fmt(r[j], Math.abs(r[j]) >= 100 ? 0 : 2) : '–'), h('td', { class: 'u' }, j === 0 ? 'R$/t MN' : u))))))));
+  }
+  const flash = h('p', { class: 'note small lb-flash' });
+  const body = h('div');
+  function draw() {
+    const q = nrm(libBrowse.q);
+    let rows = list().filter((f) => (!q || nrm(`${f.id} ${f.name}`).includes(q)) && (!libBrowse.tipo || feedKind(f.row) === libBrowse.tipo));
+    const k = libBrowse.sort;
+    rows = rows.slice().sort((a, b) => {
+      const va = k === 'name' ? a.name : k === 'id' ? a.id : a.row[k] ?? -1e9, vb = k === 'name' ? b.name : k === 'id' ? b.id : b.row[k] ?? -1e9;
+      return (typeof va === 'string' ? va.localeCompare(vb, 'pt-BR') : va - vb) * libBrowse.dir;
+    });
+    body.innerHTML = '';
+    const tb = h('tbody');
+    for (const f of rows) {
+      const isOpen = libBrowse.open === `${libBrowse.aba}:${f.id}`;
+      tb.append(h('tr', { class: isOpen ? 'open' : '' },
+        COLS.map(([c]) => c === 'id' ? h('td', { class: 'n muted' }, String(f.id))
+          : c === 'name' ? h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); libBrowse.open = isOpen ? null : `${libBrowse.aba}:${f.id}`; draw(); } }, (isOpen ? '▾ ' : '▸ ') + f.name))
+          : h('td', { class: 'n' }, typeof f.row[c] === 'number' ? fmt(f.row[c], c === 0 ? 0 : 1) : '–')),
+        h('td', { class: 'acts' },
+          h('button', { class: 'ed', title: 'Usar na dieta', onclick: () => useInDiet(f) }, '+'),
+          libBrowse.aba === 'minha'
+            ? h('button', { class: 'ed', title: 'Editar', onclick: () => { close(); openFeedEditor({ mode: 'lib', id: f.id }); } }, '✎')
+            : h('button', { class: 'ed', title: 'Copiar para minha biblioteca (para editar)', onclick: () => copyToMine(f) }, '⧉'))));
+      if (isOpen) tb.append(h('tr', { class: 'lb-open' }, h('td', { colspan: COLS.length + 1 }, detail(f))));
+    }
+    body.append(
+      rows.length ? h('div', { class: 'scroll lb-scroll' }, h('table', { class: 'opt lb' },
+        h('thead', {}, h('tr', {}, COLS.map(([c, l, u]) => h('th', { class: c === 'name' ? '' : 'n', title: 'Ordenar', onclick: () => { libBrowse.dir = libBrowse.sort === c ? -libBrowse.dir : 1; libBrowse.sort = c; draw(); } },
+          l + (libBrowse.sort === c ? (libBrowse.dir > 0 ? ' ▴' : ' ▾') : ''), u ? h('div', { class: 'u' }, u) : null)), h('th', {}))), tb))
+        : h('p', { class: 'note' }, libBrowse.aba === 'minha' && !USER_LIB.length ? 'Você ainda não criou alimentos. Use "Gerenciar" para criar um, importar um laudo ou uma biblioteca do RLM.' : 'Nenhum alimento com esse filtro.'),
+      h('p', { class: 'note small' }, `${rows.length} de ${list().length} alimentos. Valores na MS (a MS em % da matéria natural). Clique no nome para ver a composição completa e nos títulos para ordenar.`));
+    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.aba === libBrowse.aba));
+    manage.hidden = libBrowse.aba !== 'minha';
+  }
+  const n = (a) => (a === 'minha' ? USER_LIB.length : LIB.filter((f) => (a === 'planilha') === !!f.user).length);
+  const tabs = h('div', { class: 'lb-tabs' }, [['nasem', 'Padrão (NASEM)'], ['planilha', 'Usuário (planilha)'], ['minha', 'Minha biblioteca']].map(([a, t]) =>
+    h('button', { 'data-aba': a, onclick: () => { libBrowse.aba = a; libBrowse.open = null; draw(); } }, `${t} · ${n(a)}`)));
+  const manage = h('button', { onclick: () => { close(); renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); } }, 'Gerenciar: criar, importar laudo ou RLM, exportar');
+  const search = h('input', { class: 'scen-search', placeholder: 'Buscar por nome ou número…', value: libBrowse.q, oninput: (e) => { libBrowse.q = e.target.value; draw(); } });
+  const tipo = h('select', { class: 'scen-search', onchange: (e) => { libBrowse.tipo = e.target.value; draw(); } },
+    [['', 'Todos os tipos'], ['vol', 'Volumosos'], ['conc', 'Concentrados'], ['min', 'Minerais e aditivos']].map(([v, t]) => h('option', { value: v, selected: libBrowse.tipo === v }, t)));
+  dlg.innerHTML = '';
+  dlg.append(h('div', { class: 'fe' },
+    h('div', { class: 'fe-head' }, h('h2', {}, 'Bibliotecas de alimentos'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+    tabs,
+    h('div', { class: 'lb-bar' }, search, tipo, manage),
+    flash, body));
+  draw();
+  dlg.showModal();
+  search.focus();
+}
+
 // ------------------------------------------------------------------ cenários guardados no aparelho
 const SCEN_KEY = 'bcnrm-web:cenarios';
 const scenList = () => { try { return JSON.parse(localStorage.getItem(SCEN_KEY)) || []; } catch (_) { return []; } };
@@ -17303,9 +17390,9 @@ function load(st) {
 }
 
 function init() {
-  document.body.append(h('datalist', { id: 'feedlist' }), h('dialog', { id: 'feed-dialog' }), h('dialog', { id: 'lib-dialog' }), h('dialog', { id: 'laudo-dialog' }));
+  document.body.append(h('datalist', { id: 'feedlist' }), h('dialog', { id: 'feed-dialog' }), h('dialog', { id: 'lib-dialog' }), h('dialog', { id: 'laudo-dialog' }), h('dialog', { id: 'libs-dialog' }));
   refreshFeedList();
-  $('#btn-lib').addEventListener('click', () => { renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); });
+  $('#btn-lib').addEventListener('click', () => openLibBrowser());
   $('#add-feed').addEventListener('click', () => {
     if (state.diet.length >= DIET_ROWS) return;
     const f = LIB[0];
