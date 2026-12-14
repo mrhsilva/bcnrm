@@ -16084,7 +16084,9 @@ const LAUDO_BASE = [
   [/silagem.*(grao umido|reidratad)|milho (grao )?umido|reidratad/, 46], [/snaplage|silagem de espiga/, 51], [/silagem.*milho|milho.*silagem/, 50],
   [/silagem.*sorgo|sorgo.*silagem/, 81], [/silagem.*cana|cana/, 31], [/silagem.*soja/, 137], [/silagem.*(milheto)/, 96], [/silagem.*(aveia|azevem|trigo|cevada|triticale)/, 129],
   [/silagem|pre.?secad|haylage/, 19], [/feno.*alfafa|alfafa/, 5], [/feno.*aveia/, 102], [/feno/, 18],
-  [/capim|pasto|braquiaria|brachiaria|mombaca|tifton|cynodon|panicum|forragem|piquete/, 17],
+  [/aveia.*grao|grao.*aveia/, 45], [/^palha|palha de/, 18],
+  [/capim|pasto|pastag|pastejo|braquiaria|brachiaria|mombaca|tanzania|coloniao|marandu|xaraes|piata|tifton|cynodon|estrela|panicum|andropogon|azevem|aveia|leucena|trevo|forragem|piquete/, 17],
+  [/casca.*algodao|algodao.*casca/, 57], [/gluten.*60|glutem.*60|protenose|corn g\. meal/, 44], [/refinazil|promil|gluten|glutem/, 43],
   [/floculad/, 47], [/sorgo/, 79], [/milho/, 45], [/polpa.*citr/, 34], [/farelo.*soja/, 135], [/casca.*soja/, 133], [/soja/, 139],
   [/caroco.*algodao/, 59], [/farelo.*algodao/, 58], [/ddg|destil/, 60], [/glutem|gluten/, 43],
 ];
@@ -16278,6 +16280,161 @@ function openLaudo() {
     review));
   dlg.showModal();
 }
+
+// ------------------------------------------------------------------ importar biblioteca do RLM 3.2 (.R3A)
+// O .R3A é um pacote com tabelas XML (Alim, NutrAlim, Nutr…) comprimidas em blocos zlib.
+// inflate (RFC 1950/1951) pequeno, sem dependências; devolve os bytes e quanto consumiu
+function zinflate(src, pos) {
+  if ((src[pos] & 15) !== 8 || ((src[pos] << 8) | src[pos + 1]) % 31) throw new Error('zlib');
+  let p = pos + 2, bit = 0, out = new Uint8Array(1 << 16), n = 0;
+  const need = (k) => { if (n + k > out.length) { let L = out.length * 2; while (L < n + k) L *= 2; const o = new Uint8Array(L); o.set(out.subarray(0, n)); out = o; } };
+  const bits = (k) => { let v = 0; for (let i = 0; i < k; i++) { if (p >= src.length) throw new Error('fim'); v |= ((src[p] >> bit) & 1) << i; if (++bit === 8) { bit = 0; p++; } } return v; };
+  const table = (lens) => { const cnt = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(lens.length);
+    for (const l of lens) cnt[l]++; cnt[0] = 0; for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + cnt[i - 1];
+    lens.forEach((l, s) => { if (l) sym[offs[l]++] = s; }); return { cnt, sym }; };
+  const decode = (t) => { let code = 0, first = 0, idx = 0; for (let l = 1; l < 16; l++) { code |= bits(1); const c = t.cnt[l]; if (code - c < first) return t.sym[idx + code - first]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error('código'); };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258], LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577], DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  let fixL = null, fixD = null, last = 0;
+  while (!last) {
+    last = bits(1); const type = bits(2);
+    if (type === 0) {
+      if (bit) { bit = 0; p++; }
+      const len = src[p] | (src[p + 1] << 8); p += 4; need(len); out.set(src.subarray(p, p + len), n); n += len; p += len; continue;
+    }
+    let lt, dt;
+    if (type === 1) {
+      if (!fixL) { const l = new Array(288).fill(8, 0, 144).fill(9, 144, 256).fill(7, 256, 280).fill(8, 280, 288); fixL = table(l); fixD = table(new Array(30).fill(5)); }
+      lt = fixL; dt = fixD;
+    } else if (type === 2) {
+      const hl = bits(5) + 257, hd = bits(5) + 1, hc = bits(4) + 4, ord = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15], cl = new Array(19).fill(0);
+      for (let i = 0; i < hc; i++) cl[ord[i]] = bits(3);
+      const ct = table(cl), lens = [];
+      while (lens.length < hl + hd) { const s = decode(ct);
+        if (s < 16) lens.push(s); else if (s === 16) { const r = 3 + bits(2), v = lens[lens.length - 1]; for (let i = 0; i < r; i++) lens.push(v); }
+        else { const r = s === 17 ? 3 + bits(3) : 11 + bits(7); for (let i = 0; i < r; i++) lens.push(0); } }
+      lt = table(lens.slice(0, hl)); dt = table(lens.slice(hl));
+    } else throw new Error('bloco');
+    for (;;) {
+      const s = decode(lt);
+      if (s < 256) { need(1); out[n++] = s; } else if (s === 256) break;
+      else { const li = s - 257; if (li > 28) throw new Error('len'); const len = LB[li] + bits(LE[li]); const ds = decode(dt); if (ds > 29) throw new Error('dist'); const d = DB[ds] + bits(DE[ds]);
+        if (d > n) throw new Error('dist'); need(len); for (let i = 0; i < len; i++, n++) out[n] = out[n - d]; }
+    }
+  }
+  if (bit) p++;
+  return { data: out.subarray(0, n), end: p + 4 };
+}
+function readR3A(buf) {
+  const src = new Uint8Array(buf), parts = [];
+  let total = 0;
+  for (let i = 0; i < src.length - 2;) {
+    if (src[i] === 0x78 && (src[i + 1] === 0xda || src[i + 1] === 0x9c || src[i + 1] === 0x01 || src[i + 1] === 0x5e)) {
+      try { const r = zinflate(src, i); if (r.data.length > 64) { parts.push(r.data); total += r.data.length; i = r.end; continue; } } catch (_) { /* não era um bloco */ }
+    }
+    i++;
+  }
+  const all = new Uint8Array(total); let o = 0; for (const q of parts) { all.set(q, o); o += q.length; }
+  const txt = new TextDecoder('utf-8').decode(all);
+  const alim = new Map(), nutr = new Map(), names = new Map();
+  const attrs = (s) => { const g = {}; for (const m of s.matchAll(/(\w+)="([^"]*)"/g)) g[m[1]] = m[2]; return g; };
+  for (const m of txt.matchAll(/<ROW ([^>]*?)\/>/g)) {
+    const g = attrs(m[1]);
+    if (g.ALIM_NOME !== undefined) alim.set(g.ALIM_ID, g);
+    else if (g.NUTRALIM_QT !== undefined && g.ALIM_ID) { if (!nutr.has(g.ALIM_ID)) nutr.set(g.ALIM_ID, {}); nutr.get(g.ALIM_ID)[+g.NUTR_ID] = parseFloat(g.NUTRALIM_QT); }
+    else if (g.NUTR_ABREV !== undefined) names.set(+g.NUTR_ID, g.NUTR_ABREV);
+  }
+  const dec = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, c) => String.fromCharCode(+c));
+  return [...alim.values()].map((g) => ({ nome: dec(g.ALIM_NOME), cat: +g.ALIM_CATEGORIA, preco: g.ALIM_PRECO ? parseFloat(g.ALIM_PRECO) : null, v: nutr.get(g.ALIM_ID) || {} }));
+}
+// códigos de nutriente do RLM 3.2 → campos do modelo
+// 1 MS · 2 NDT (tabela) · 4 NDT (calculado) · 5 EE · 6 PB · 8 PDR %MS · 11 FDN · 12 pef · 13 FDNfe · 14 Ca · 15 P · 16 K · 17 S · 18 Na · 19 Cl · 20 Mg
+// 21 Co · 22 Cu · 23 Fe · 24 I · 25 Mn · 26 Se · 27 Zn (ppm) · 29–31 vit. A, D, E (UI/kg) · 34 PDR %PB · 35 cinzas · 37 lignina · 56 Lys · 57 Met
+// 60–62 frações A, B, C da PB · 63 kd PB · 69 digestibilidade intestinal da PNDR · 75 amido · 78–85 Arg His Ile Leu Phe Thr Trp Val (%PB) · 87 PS %PB · 90 PIDA %PB · 101 % volumoso
+const RLM_DIRECT = { 1: 2, 5: 8, 6: 3, 11: 11, 35: 9, 37: 12, 75: 10, 14: 38, 15: 39, 20: 40, 19: 41, 16: 42, 18: 43, 17: 44, 21: 45, 22: 46, 24: 47, 23: 48, 25: 49, 26: 50, 27: 51, 12: 25, 101: 1, 63: 18, 69: 22, 87: 4, 90: 5 };
+const RLM_AA = { 78: 26, 79: 27, 80: 28, 81: 29, 56: 30, 57: 31, 82: 33, 83: 35, 84: 36, 85: 37 };
+function rlmBase(f) {
+  const t = nrm(f.nome), v = f.v;
+  const hit = LAUDO_BASE.find(([re]) => re.test(t));
+  if (/ureia|urea\b|amireia|biureto/.test(t)) return null;
+  if (hit) return findFeed(hit[1]);
+  if (f.cat === 3 || (v[35] || 0) >= 50 || (!v[6] && !v[11] && !v[2] && !v[4])) return null;   // mineral, vitamina ou aditivo: parte do zero
+  if (f.cat === 2 || (v[101] || 0) >= 50) return findFeed((v[1] || 0) >= 75 ? 18 : /silag|pre.?secad/.test(t) ? 19 : 17);
+  return findFeed((v[6] || 0) >= 30 ? 135 : 45);
+}
+function rlmRow(f, base) {
+  const v = f.v, has = (k) => typeof v[k] === 'number' && isFinite(v[k]);
+  const b = base ? (base.row || base.comp).map((x) => (typeof x === 'number' ? x : 0)) : new Array(55).fill(0);
+  const out = b.slice(), src = new Set();
+  const set = (j, x) => { out[j] = x; src.add(j); };
+  for (const [k, j] of Object.entries(RLM_DIRECT)) if (has(+k)) set(j, v[k]);
+  const ndt = has(2) && v[2] > 0 ? v[2] : has(4) && v[4] > 0 ? v[4] : null;
+  if (ndt !== null) { set(13, ndt); const e = energyFromTDN(ndt); for (const j of [14, 15, 16]) set(j, Math.max(0, e[j])); }
+  else if (!base) for (const j of [13, 14, 15, 16]) set(j, 0);
+  const pb = out[3];
+  if (has(34) && v[34] > 0) set(17, 100 - v[34]);
+  else if (has(8) && v[8] > 0 && pb > 0) set(17, 100 - v[8] / pb * 100);
+  else if (has(60) && has(61) && has(63) && v[63] > 0) set(17, v[61] * 5 / (v[63] + 5) + (v[62] || 0));   // PNDR pelas frações, kp = 5 %/h
+  if (!has(87) && has(60) && v[60] > 0) set(4, v[60]);
+  if (!has(12) && v[13] > 0 && out[11] > 0) set(25, Math.min(100, v[13] / out[11] * 100));
+  if (!has(101) && (f.cat === 2)) set(1, 100);
+  if (pb > 0) { for (const [k, j] of Object.entries(RLM_AA)) if (has(+k)) set(j, v[k] * pb / 100); if (base && b[3] > 0) for (const j of [32, 34]) out[j] = b[j] * pb / b[3]; }
+  if (has(29)) set(52, v[29] / 1000); if (has(30)) set(53, v[30] / 1000); if (has(31)) set(54, v[31]);
+  if (typeof f.preco === 'number' && f.preco > 0) set(0, f.preco);
+  return { row: out, src };
+}
+function openRLM(buf, fileName) {
+  let feeds;
+  try { feeds = readR3A(buf); } catch (e) { alert('Não foi possível ler o arquivo do RLM.'); return; }
+  if (!feeds.length) { alert('Nenhum alimento encontrado neste arquivo.'); return; }
+  const dlg = $('#laudo-dialog');
+  const close = () => dlg.close();
+  const items = feeds.map((f) => { const base = rlmBase(f); return { f, base, ok: false }; }).sort((a, b) => a.f.nome.localeCompare(b.f.nome, 'pt-BR'));
+  const have = new Set(USER_LIB.map((f) => nrm(f.name)));
+  const search = h('input', { class: 'scen-search', placeholder: 'Buscar por nome…', oninput: () => draw() });
+  const count = h('span', { class: 'note small' });
+  const tb = h('tbody');
+  const n1 = (x, d = 1) => (typeof x === 'number' && isFinite(x) ? fmt(x, d) : '–');
+  function draw() {
+    const q = nrm(search.value);
+    tb.innerHTML = '';
+    for (const it of items) {
+      if (q && !nrm(it.f.nome).includes(q)) continue;
+      const v = it.f.v, ndt = v[2] > 0 ? v[2] : v[4];
+      const cb = h('input', { type: 'checkbox', checked: it.ok, onchange: (e) => { it.ok = e.target.checked; upd(); } });
+      tb.append(h('tr', {},
+        h('td', {}, cb), h('td', {}, it.f.nome, have.has(nrm(it.f.nome)) ? h('span', { class: 'note small' }, ' · já na biblioteca') : null),
+        h('td', { class: 'n' }, n1(v[1])), h('td', { class: 'n' }, n1(v[6])), h('td', { class: 'n' }, n1(ndt)), h('td', { class: 'n' }, n1(v[11])),
+        h('td', { class: 'small muted' }, it.base ? it.base.name : 'nenhum (mineral/aditivo)')));
+    }
+    upd();
+  }
+  function upd() { const k = items.filter((i) => i.ok).length; count.textContent = `${k} de ${items.length} selecionado(s)`; go.disabled = !k; }
+  const setAll = (val) => { const q = nrm(search.value); items.forEach((i) => { if (!q || nrm(i.f.nome).includes(q)) i.ok = val; }); draw(); };
+  const go = h('button', { class: 'primary', onclick: () => {
+    let novos = 0, trocados = 0;
+    for (const it of items.filter((i) => i.ok)) {
+      const { row } = rlmRow(it.f, it.base);
+      const j = USER_LIB.findIndex((g) => nrm(g.name) === nrm(it.f.nome));
+      if (j >= 0) { USER_LIB[j] = { ...USER_LIB[j], row }; trocados++; }
+      else { USER_LIB.push({ id: nextUserId(), name: it.f.nome, row }); novos++; }
+    }
+    saveUserLib(); refreshFeedList(); close();
+    renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal();
+    alert(`${novos} alimento(s) importado(s)` + (trocados ? ` e ${trocados} atualizado(s) (mesmo nome)` : '') + '. Confira cada um em Minha biblioteca (✎) antes de usar.');
+  } }, 'Importar selecionados');
+  dlg.innerHTML = '';
+  dlg.append(h('div', { class: 'fe' },
+    h('div', { class: 'fe-head' }, h('h2', {}, `Importar do RLM: ${fileName}`), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+    h('p', { class: 'note' }, 'Vêm do RLM: MS, PB, NDT, EE, cinzas, FDN, amido, lignina, pef, frações e degradabilidade da proteína, PIDA, % de volumoso, aminoácidos, minerais, vitaminas e preço. A EM, a ELm e a ELg são calculadas do NDT, como na biblioteca NASEM. O que o RLM não tem (cinética dos carboidratos, açúcares, ácidos orgânicos) vem do alimento-base indicado na última coluna.'),
+    h('div', { class: 'fe-btns', style: 'justify-content:flex-start' }, search, h('button', { onclick: () => setAll(true) }, 'Marcar todos'), h('button', { onclick: () => setAll(false) }, 'Desmarcar'), count),
+    h('div', { class: 'scroll', style: 'max-height:55vh' }, h('table', { class: 'opt' },
+      h('thead', {}, h('tr', {}, h('th', {}), h('th', {}, 'Alimento'), h('th', { class: 'n' }, 'MS'), h('th', { class: 'n' }, 'PB'), h('th', { class: 'n' }, 'NDT'), h('th', { class: 'n' }, 'FDN'), h('th', {}, 'Alimento-base'))), tb)),
+    h('div', { class: 'fe-btns' }, h('button', { onclick: close }, 'Cancelar'), go)));
+  draw();
+  dlg.showModal();
+}
+window.bcnrmAbrirRLM = openRLM;
 
 // ------------------------------------------------------------------ cenários guardados no aparelho
 const SCEN_KEY = 'bcnrm-web:cenarios';
@@ -16886,6 +17043,7 @@ function renderLibManager() {
       fromIn,
       h('button', { class: 'primary', onclick: () => { const L = findFeed(parseFloat(fromIn.value)); openFeedEditor({ mode: 'new', from: L ? { row: L.row || L.comp } : null }); } }, 'Novo alimento'),
       h('button', { onclick: () => { close(); openLaudo(); } }, 'Importar laudo'),
+      h('label', { class: 'btn', title: 'Biblioteca de alimentos do RLM 3.2 (arquivo .R3A)' }, 'Importar do RLM', h('input', { type: 'file', accept: '.r3a,.R3A', hidden: true, onchange: async (e) => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return; close(); openRLM(await fl.arrayBuffer(), fl.name); } })),
       h('button', { onclick: () => { const blob = new Blob([JSON.stringify(USER_LIB, null, 1)], { type: 'application/json' }); h('a', { href: URL.createObjectURL(blob), download: 'minha-biblioteca-bcnrm.json' }).click(); } }, 'Exportar'),
       h('label', { class: 'btn' }, 'Importar', fileIn))));
 }
