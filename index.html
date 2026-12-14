@@ -221,20 +221,20 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   /* relatório de campo: só o cabeçalho e o bloco #print-field */
   body.print-field main > aside, body.print-field .right > *:not(#print-field) { display: none !important; }
   body.print-tech #print-field { display: none !important; }
-  #print-field h2 { font-size: 13px; margin: 12px 0 6px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
+  #print-field h2 { font-size: 12.5px; margin: 7px 0 3px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
   #print-field table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; break-inside: avoid; }
-  #print-field th, #print-field td { padding: 4px 6px; border-bottom: 1px solid #ebe9e1; text-align: right; }
+  #print-field th, #print-field td { padding: 2px 6px; border-bottom: 1px solid #ebe9e1; text-align: right; }
   #print-field th:first-child, #print-field td:first-child { text-align: left; }
   #print-field thead th { color: var(--muted); font-weight: 600; font-size: 10px; }
   #print-field tfoot td { font-weight: 700; border-bottom: 0; }
   #print-field .pf-perf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  #print-field .pf-perf div { background: var(--bg); border-radius: 6px; padding: 5px 8px; display: grid; }
+  #print-field .pf-perf div { background: var(--bg); border-radius: 6px; padding: 3px 8px; display: grid; }
   #print-field .pf-perf span { color: var(--muted); font-size: 9.5px; } #print-field .pf-perf b { font-size: 15px; }
   #print-field .pf-nut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 18px; }
   #print-field .pf-nut div { display: flex; justify-content: space-between; border-bottom: 1px solid #f0efe9; padding: 2px 0; }
   #print-field .pf-nut span { color: var(--muted); }
   #print-field .pf-note { color: var(--muted); font-size: 9.5px; margin: 4px 0 0; }
-  #print-field .pf-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; break-inside: avoid; }
+  #print-field .pf-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 16px; break-inside: avoid; }
   #print-field .pf-sign div { border-top: 1px solid var(--ink); padding-top: 4px; text-align: center; font-size: 10px; color: var(--muted); }
   .print-only { display: block; }
   main { display: block; padding: 0; }
@@ -256,7 +256,8 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   #diet input.feed { width: 100%; }
   #diet input.pct { width: 50px; }
   #diet input.price { border: 0; padding: 0; background: none; width: 50px; }
-  #econ-card { break-inside: avoid; } #econ .mix-top input { border: 0; padding: 0; width: auto; font-weight: 700; }
+  #econ-card { break-inside: avoid; }
+  #proj select { border: 0; padding: 0; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; } #econ .mix-top input { border: 0; padding: 0; width: auto; font-weight: 700; }
   #lic-info a { display: none; }
   #diet .tag { display: none; }
   table.bal th, table.bal td { padding: 2px 5px; }
@@ -320,6 +321,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
     <section class="panel card" id="econ-card"><h2>Custos e indicadores econômicos</h2><div id="econ"></div></section>
+    <details class="panel card opt-card" id="proj-card"><summary><h2>Projeção do confinamento</h2><span class="hint">dias até o abate, consumo, arrobas e custo do período</span></summary><div id="proj"></div></details>
     <section class="panel card" id="alerts-card"><h2>Alertas da dieta</h2><div id="alerts"></div></section>
     <details class="panel card opt-card" id="dmr-card"><summary><h2>Consumo de MS requerido (DMR)</h2><span class="hint">quanto comer para atingir o GMD desejado</span></summary><div id="dmr"></div></details>
     <details class="panel card opt-card" id="tab-card"><summary><h2>Tabelas de exigências</h2><span class="hint">as tabelas T1.1 a T3.2 do NASEM, geradas para o seu cenário</span></summary><div id="tables"></div></details>
@@ -15269,7 +15271,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15283,7 +15285,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15536,6 +15538,103 @@ function refreshEcon() {
     d.margem !== null ? kv('Margem sobre a @ produzida', fmt(d.margem, 2), 'R$/@') : null));
   if (d.imp) out.append(h('p', { class: 'note small' }, 'Os indicadores por arroba só aparecem no sistema métrico.'));
   else if (d.rg) out.append(h('p', { class: 'note small' }, `Rendimento do ganho = (peso final × RC saída − peso inicial × RC entrada) ÷ (peso final − peso inicial). @ = 15 kg de carcaça. ${d.outros ? '' : 'Inclua em "outros custos" a operação, sanidade e mão de obra para ter o custo total da @.'}`));
+}
+
+// ------------------------------------------------------------------ projeção do confinamento
+let projResult = null;
+function simulateFeedlot() {
+  const imp = +state.inputs.D5 === 2;
+  const pi = +state.inputs.D16, pf = +state.inputs.D17, age0 = +state.inputs.D12;
+  if (!(pi > 0 && pf > pi)) return { ok: false, message: 'Informe peso corporal inicial e final (o final maior que o inicial).' };
+  if (!(numOr(state.intake) > 0)) return { ok: false, message: 'Informe o consumo de MS da dieta.' };
+  const mode = state.proj?.consumo || 'prop';
+  const step = 7;
+  const eng2 = engAux;
+  apply(eng2);
+  const G = (sh, a1) => numOr(eng2.get(sh, a1), NaN);
+  const evalAt = (bw, day, intake) => {
+    eng2.set('Inputs', 'D16', bw); eng2.set('Inputs', 'D17', bw);
+    if (age0 > 0) eng2.set('Inputs', 'D12', age0 + day / 30.4);
+    if (intake !== undefined) eng2.set('Inputs', 'AA29', intake);
+    return { me: G('Reports', 'D16'), mp: G('Reports', 'D17'), pred: G('Reports', 'I17'), cost: numOr(G('Reports', 'I18')), mn: numOr(G('Inputs', 'AC27')), dmi: G('Reports', 'I16') };
+  };
+  // consumo previsto no peso médio (o mesmo da tela) serve de referência para a escala do consumo
+  const ref = evalAt((pi + pf) / 2, 0, state.intake);
+  const fator = ref.pred > 0 ? state.intake / ref.pred : 1;
+  let bw = pi, day = 0, tMS = 0, tMN = 0, tCost = 0;
+  const rows = [];
+  while (bw < pf - 1e-9 && day < 730) {
+    let r = evalAt(bw, day, state.intake);
+    if (mode === 'prop' && r.pred > 0) r = evalAt(bw, day, r.pred * fator);
+    const gmd = Math.min(r.me, r.mp);
+    if (!(gmd > 0.01)) return { ok: false, message: `Com ${fmt(bw, 0)} ${imp ? 'lb' : 'kg'} a dieta não permite ganho de peso: confira a dieta e o consumo.` };
+    const d = Math.min(step, (pf - bw) / gmd);
+    rows.push({ day, bw, gmd, dmi: r.dmi, cost: r.cost, lim: r.me <= r.mp ? 'EM' : 'PM' });
+    tMS += r.dmi * d; tMN += r.mn * d; tCost += r.cost * d;
+    bw += gmd * d; day += d;
+  }
+  rows.push({ day, bw: pf, end: true });
+  return { ok: day < 730, message: day >= 730 ? 'O ganho é baixo demais: mais de 2 anos para chegar ao peso final.' : '', imp, pi, pf, days: day, tMS, tMN, tCost, rows, gmdMed: (pf - pi) / day, cmsMed: tMS / day, mode };
+}
+function projSummary(r) {
+  const e = econData();
+  const ec = state.econ || {};
+  const rcI = numOr(+ec.rcIni) / 100, rcF = numOr(+ec.rcFin) / 100;
+  const arr = !r.imp && rcI > 0 && rcF > 0 ? (r.pf * rcF - r.pi * rcI) / 15 : null;
+  const outros = numOr(+ec.outros) * r.days;
+  const total = r.tCost + outros;
+  const preco = numOr(+ec.arroba);
+  const n = +state.mix?.animais > 0 ? Math.round(+state.mix.animais) : 0;
+  return { arr, outros, total, perArr: arr > 0 && total > 0 ? total / arr : null, res: arr > 0 && preco > 0 ? arr * preco - total : null, n, e };
+}
+function renderProj() {
+  const root = $('#proj'); if (!root) return;
+  root.innerHTML = '';
+  if (!state.proj) state.proj = { consumo: 'prop' };
+  root.append(
+    h('p', { class: 'note' }, 'Simula o confinamento do peso inicial ao final, semana a semana, com esta dieta. A cada semana o modelo recalcula as exigências e o ganho no peso do momento. Custos e rendimentos de carcaça vêm do quadro de custos.'),
+    h('div', { class: 'opt-top' },
+      h('label', {}, 'Consumo ', h('select', { onchange: (e) => { state.proj.consumo = e.target.value; save(); projStale(); } },
+        h('option', { value: 'prop', selected: state.proj.consumo !== 'fixo' }, 'acompanha o previsto (cresce com o peso)'),
+        h('option', { value: 'fixo', selected: state.proj.consumo === 'fixo' }, 'fixo no valor da dieta'))),
+      h('button', { class: 'primary', onclick: runProj }, 'Simular confinamento')),
+    h('p', { id: 'proj-status', class: 'note' }),
+    h('div', { id: 'proj-out' }));
+}
+function projStale() { if (!projResult) return; projResult = null; const o = $('#proj-out'); if (o) o.innerHTML = ''; const st = $('#proj-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Simule de novo.'; } }
+function runProj() {
+  let r;
+  try { r = simulateFeedlot(); } catch (e) { r = { ok: false, message: String(e && e.message || e) }; }
+  projResult = r.ok ? r : null;
+  const st = $('#proj-status'), out = $('#proj-out'); out.innerHTML = '';
+  if (!r.ok) { st.className = 'note bad'; st.textContent = r.message; return; }
+  st.className = 'note ok'; st.textContent = `Simulado em ${r.rows.length - 1} etapas semanais.`;
+  out.append(...projView(r));
+}
+function projView(r) {
+  const m = r.imp ? 'lb' : 'kg', S = projSummary(r);
+  const t = (v) => (r.imp ? fmt(v, 0) + ' lb' : v >= 1000 ? fmt(v / 1000, 2) + ' t' : fmt(v, 0) + ' kg');
+  const items = [
+    kv('Dias de confinamento', fmt(r.days, 0), 'dias'),
+    kv('GMD médio do período', fmt(r.gmdMed, 2), m + '/d'),
+    kv('CMS médio do período', fmt(r.cmsMed, 2), m + ' MS/d'),
+    kv('Consumo total por animal', fmt(r.tMS, 0), m + ' MS'),
+    kv('Consumo total por animal', fmt(r.tMN, 0), m + ' MN'),
+    S.arr ? kv('Arrobas produzidas', fmt(S.arr, 2), '@/animal') : null,
+    r.tCost > 0 ? kv('Custo alimentar do período', fmt(r.tCost, 2), 'R$/animal') : null,
+    S.outros > 0 ? kv('Outros custos do período', fmt(S.outros, 2), 'R$/animal') : null,
+    S.total > 0 && S.outros > 0 ? kv('Custo total do período', fmt(S.total, 2), 'R$/animal') : null,
+    S.perArr ? kv('Custo da @ produzida', fmt(S.perArr, 2), 'R$/@') : null,
+    S.res !== null ? kv('Resultado sobre as @ produzidas', fmt(S.res, 2), 'R$/animal') : null,
+  ];
+  const lot = S.n ? h('p', { class: 'note' }, `Lote de ${S.n} animais: ${t(r.tMS * S.n)} de MS e ${t(r.tMN * S.n)} de matéria natural no período` + (r.tCost > 0 ? `; custo total de R$ ${fmt(S.total * S.n, 0)}` : '') + (S.res !== null ? `; resultado de R$ ${fmt(S.res * S.n, 0)}` : '') + '.') : null;
+  const show = r.rows.filter((x, i) => i % 2 === 0 || x.end);
+  const tbl = h('div', { class: 'scroll' }, h('table', { class: 'mix proj' },
+    h('thead', {}, h('tr', {}, h('th', {}, 'Dia'), h('th', {}, `Peso (${m})`), h('th', {}, `GMD (${m}/d)`), h('th', {}, `CMS (${m}/d)`), h('th', {}, 'Custo (R$/d)'), h('th', { class: 'lim-note' }, 'Limitante'))),
+    h('tbody', {}, show.map((x) => h('tr', {}, h('td', {}, fmt(x.day, 0)), h('td', {}, fmt(x.bw, 0)),
+      h('td', {}, x.end ? 'fim' : fmt(x.gmd, 2)), h('td', {}, x.end ? '' : fmt(x.dmi, 2)), h('td', {}, x.end ? '' : fmt(x.cost, 2)), h('td', { class: 'lim-note' }, x.end ? '' : x.lim))))));
+  return [h('div', { class: 'kvs' }, items), lot, h('h3', {}, 'Evolução (a cada 2 semanas)'), tbl,
+    h('p', { class: 'note small' }, `GMD da tela (no peso médio): ${fmt(Math.min(numOr(get('Reports', 'D16')), numOr(get('Reports', 'D17'))), 2)} ${m}/d. A simulação não inclui dias de adaptação nem a variação de consumo no início do confinamento.` + (S.arr ? ' @ produzidas = (PF × RC saída − PI × RC entrada) ÷ 15.' : ''))];
 }
 
 // ------------------------------------------------------------------ alertas nutricionais
@@ -16251,6 +16350,14 @@ function buildFieldReport() {
   // fabricação
   const d = mixData();
   pf.append(h('h2', {}, `Fabricação: ${d.conc ? 'mistura do concentrado' : 'mistura da dieta total'}`), mixTable(d), ...mixNotes(d).map((t) => h('p', { class: 'pf-note' }, t)));
+  if (projResult) {
+    const r = projResult, S = projSummary(r), m = r.imp ? 'lb' : 'kg';
+    pf.append(h('h2', {}, 'Projeção do confinamento'), h('div', { class: 'pf-perf' },
+      box('Dias de confinamento', fmt(r.days, 0), `${fmt(r.pi, 0)} → ${fmt(r.pf, 0)} ${m}`), box('GMD médio', fmt(r.gmdMed, 2), `${m}/dia`),
+      box('Consumo no período', fmt(r.tMN, 0), `${m} MN/animal (${fmt(r.tMS, 0)} MS)`),
+      S.perArr ? box('Custo da @ produzida', 'R$ ' + fmt(S.perArr, 2), `${fmt(S.arr, 2)} @/animal`) : box('Custo do período', r.tCost > 0 ? 'R$ ' + fmt(S.total, 2) : '—', 'por animal')));
+    if (S.n) pf.append(h('p', { class: 'pf-note' }, `Lote de ${S.n} animais: ${fmt(r.tMN * S.n / 1000, 1)} t de matéria natural no período` + (r.tCost > 0 ? `; custo total R$ ${fmt(S.total * S.n, 0)}` : '') + (S.res !== null ? `; resultado R$ ${fmt(S.res * S.n, 0)}` : '') + '.'));
+  }
   pf.append(h('div', { class: 'pf-sign' }, h('div', {}, 'Responsável técnico'), h('div', {}, 'Responsável pela fazenda')));
 }
 
@@ -16266,6 +16373,7 @@ function update() {
     renderResults();
     renderAlerts();
     refreshEcon();
+    projStale();
     refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
@@ -16283,6 +16391,8 @@ function load(st) {
   renderMixControls();
   state.econ = { rcIni: 50, rcFin: 55, arroba: null, outros: null, ...(st.econ || {}) };
   renderEconControls();
+  state.proj = { consumo: 'prop', ...(st.proj || {}) }; projResult = null;
+  renderProj();
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
   if (!state.opt.extra) state.opt.extra = {};
   optResult = null; dmrResult = null; tabResult = null;
