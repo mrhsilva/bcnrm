@@ -169,7 +169,94 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
   .opt-top label { flex: 1 1 100%; min-width: 0; }
   .opt-top select { max-width: 100%; }
 }
-@media print { header button, header label.btn, .diet-bar button, button.x, .opt-top button { display: none; } main { grid-template-columns: 1fr; } }
+/* identificação (fazenda e dieta) */
+.ident-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+.ident-grid label { display: grid; gap: 4px; font-weight: 600; font-size: 12px; color: var(--muted); }
+.ident-grid input { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.ident-grid input:focus { outline: 2px solid var(--accent-2); border-color: var(--accent); }
+@media (max-width: 640px) { .ident-grid { grid-template-columns: 1fr; } }
+.print-only { display: none; }
+/* fabricação */
+.mix-top { display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: end; margin-bottom: 10px; }
+.mix-top label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.mix-top input, .mix-top select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; width: 140px; color: var(--ink); background: #fff; }
+.mix-top select { width: 230px; }
+table.mix { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.mix th, table.mix td { padding: 5px 8px; border-bottom: 1px solid #f0efe9; text-align: right; }
+table.mix th:first-child, table.mix td:first-child { text-align: left; }
+table.mix thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+table.mix tfoot td { font-weight: 600; border-bottom: 0; }
+/* escolha do relatório */
+#pdf-dialog { width: 520px; }
+.pdf-box { padding: 18px 20px; display: grid; gap: 10px; }
+.pdf-box h2 { margin: 0 0 4px; font-size: 16px; }
+.pdf-opt { font: inherit; text-align: left; display: grid; gap: 3px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
+.pdf-opt:hover { border-color: var(--accent); background: var(--accent-2); }
+.pdf-opt b { font-size: 14px; } .pdf-opt span { color: var(--muted); font-size: 12px; }
+.pdf-btns { display: flex; justify-content: flex-end; }
+.pdf-btns button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+/* relatório em PDF (impressão) */
+@media print {
+  @page { size: A4; margin: 12mm 11mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { background: #fff; font-size: 10.5px; }
+  header, #inputs, #ident, .opt-card:not([open]), .diet-bar button, button.x, button.ed, .opt-top button, #timing, #lic-gate { display: none !important; }
+  dialog { display: none !important; }
+  .big.lim { background: var(--bg); } .big.lim span::after { content: none; }
+  .lim-note { display: none; }
+  .mix-top input, .mix-top select { border: 0; padding: 0; width: auto; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; }
+  #mix-card { break-inside: avoid; }
+  /* relatório de campo: só o cabeçalho e o bloco #print-field */
+  body.print-field main > aside, body.print-field .right > *:not(#print-field) { display: none !important; }
+  body.print-tech #print-field { display: none !important; }
+  #print-field h2 { font-size: 13px; margin: 12px 0 6px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
+  #print-field table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; break-inside: avoid; }
+  #print-field th, #print-field td { padding: 4px 6px; border-bottom: 1px solid #ebe9e1; text-align: right; }
+  #print-field th:first-child, #print-field td:first-child { text-align: left; }
+  #print-field thead th { color: var(--muted); font-weight: 600; font-size: 10px; }
+  #print-field tfoot td { font-weight: 700; border-bottom: 0; }
+  #print-field .pf-perf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  #print-field .pf-perf div { background: var(--bg); border-radius: 6px; padding: 5px 8px; display: grid; }
+  #print-field .pf-perf span { color: var(--muted); font-size: 9.5px; } #print-field .pf-perf b { font-size: 15px; }
+  #print-field .pf-nut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 18px; }
+  #print-field .pf-nut div { display: flex; justify-content: space-between; border-bottom: 1px solid #f0efe9; padding: 2px 0; }
+  #print-field .pf-nut span { color: var(--muted); }
+  #print-field .pf-note { color: var(--muted); font-size: 9.5px; margin: 4px 0 0; }
+  #print-field .pf-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 36px; break-inside: avoid; }
+  #print-field .pf-sign div { border-top: 1px solid var(--ink); padding-top: 4px; text-align: center; font-size: 10px; color: var(--muted); }
+  .print-only { display: block; }
+  main { display: block; padding: 0; }
+  .right { display: block; }
+  .panel { border: 0; border-radius: 0; }
+  .card { padding: 0; margin: 0 0 10px; }
+  .card h2 { font-size: 13px; margin: 0 0 6px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
+  .opt-card summary::after, .opt-card summary .hint { display: none; }
+  .hero { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .big { padding: 5px 8px; } .big b { font-size: 16px; }
+  .cols { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cols > section, .hero, table.bal, .kv { break-inside: avoid; }
+  h3 { margin: 10px 0 4px; font-size: 11.5px; break-after: avoid; }
+  .scroll, .scroll-x { overflow: visible; }
+  #diet { display: table; }
+  #diet th:last-child, #diet td:last-child { display: none; }
+  #diet input.feed, #diet input.pct, .diet-bar input { border: 0; padding: 0; background: none; font: inherit; min-width: 0 !important; }
+  #diet td:first-child { width: 44%; }
+  #diet input.feed { width: 100%; }
+  #diet input.pct { width: 50px; }
+  #lic-info a { display: none; }
+  #diet .tag { display: none; }
+  table.bal th, table.bal td { padding: 2px 5px; }
+  table.min { font-size: 8px; } table.min th, table.min td { padding: 2px 3px; }
+  footer { padding: 8px 0 0; font-size: 9px; border-top: 1px solid var(--line); }
+  #print-head { margin: 0 0 12px; }
+  #print-head .ph-top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid var(--accent); padding-bottom: 6px; margin-bottom: 8px; }
+  #print-head .ph-farm { font-size: 18px; font-weight: 700; }
+  #print-head .ph-diet { font-size: 14px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+  #print-head .ph-meta { text-align: right; color: var(--muted); font-size: 9.5px; line-height: 1.4; }
+  #print-head .ph-animal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px 14px; font-size: 10px; }
+  #print-head .ph-animal div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #f0efe9; padding: 1px 0; }
+  #print-head .ph-animal span { color: var(--muted); }
+}
 </style>
 </head>
 <body>
@@ -181,11 +268,27 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
   <button id="btn-reset" title="Voltar ao exemplo da planilha">Exemplo</button>
   <label class="btn" title="Abrir cenário salvo">Abrir<input id="btn-import" type="file" accept=".json" hidden></label>
   <button id="btn-export" title="Salvar cenário em arquivo">Salvar</button>
-  <button id="btn-print">Imprimir</button>
+  <button id="btn-print" title="Abre a janela de impressão: escolha &quot;Salvar como PDF&quot;">Salvar PDF</button>
 </header>
+<div id="print-head" class="print-only"></div>
+<dialog id="pdf-dialog">
+  <form method="dialog" class="pdf-box">
+    <h2>Salvar relatório em PDF</h2>
+    <button value="tech" class="pdf-opt"><b>Relatório técnico</b><span>Toda a formulação: dieta com composição, desempenho, balanço de EM e PM, características da dieta, proteína, minerais e vitaminas, e a fabricação.</span></button>
+    <button value="field" class="pdf-opt"><b>Relatório de campo</b><span>Para a fazenda: dados do animal, dieta, níveis nutricionais e a fabricação (mistura por batida). Com espaço para assinatura.</span></button>
+    <p class="hint">Na janela que abrir, escolha <b>“Salvar como PDF”</b> como destino.</p>
+    <div class="pdf-btns"><button value="cancel">Cancelar</button></div>
+  </form>
+</dialog>
 <main>
   <aside class="panel" id="inputs"></aside>
   <div class="right">
+    <section class="panel card" id="ident">
+      <div class="ident-grid">
+        <label>Fazenda <input id="meta-fazenda" type="text" maxlength="80" placeholder="Ex.: Fazenda Santa Rita" autocomplete="off"></label>
+        <label>Nome da dieta <input id="meta-dieta" type="text" maxlength="80" placeholder="Ex.: Terminação alto grão" autocomplete="off"></label>
+      </div>
+    </section>
     <section class="panel card">
       <h2>Dieta</h2>
       <table id="diet">
@@ -198,6 +301,8 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
         <label>Consumo de MS (<span id="intake-unit">kg/d</span>) <input id="intake" type="number" step="any"></label>
       </div>
     </section>
+    <section class="panel card" id="mix-card"><h2>Fabricação (mistura)</h2><div id="mix"></div></section>
+    <div id="print-field" class="print-only"></div>
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
     <details class="panel card opt-card" id="dmr-card"><summary><h2>Consumo de MS requerido (DMR)</h2><span class="hint">quanto comer para atingir o GMD desejado</span></summary><div id="dmr"></div></details>
@@ -14337,14 +14442,21 @@ function optimizeDiet(eng, cfg, opt = {}) {
   const lo = vars.map((r) => num('L' + r)), hi = vars.map((r) => num('M' + r));
   const x0 = vars.map((r) => num('H' + r));
   for (const r of OPT_ROWS) if (!vars.includes(r)) eng.set('Optimizer', 'H' + r, 0);
-  const glo = CONS_ROWS.map((r) => num('C' + r)), ghi = CONS_ROWS.map((r) => num('D' + r));
+  // restrições extras, além das linhas 16–34 da aba Optimizer (ex.: FDNfe mínimo, CMS ≤ previsto):
+  // cfg.extra = [{ label, lo, hi, cell: ['Reports', 'D32'] } ou { label, lo, hi, fn: (v) => número }],
+  // onde v(folha, a1) lê o valor atual do motor.
+  const extra = cfg.extra || [];
+  const vRead = (sheet, a1) => eng.v(eng.addr(sheet, a1));
+  const extraEval = extra.map((e) => (e.fn ? () => e.fn(vRead) : ((k) => () => eng.v(k))(eng.addr(e.cell[0], e.cell[1]))));
+  const glo = CONS_ROWS.map((r) => num('C' + r)).concat(extra.map((e) => e.lo ?? -Infinity));
+  const ghi = CONS_ROWS.map((r) => num('D' + r)).concat(extra.map((e) => e.hi ?? Infinity));
   const objCell = OBJ_CELL[cfg.objective] || 'E5';
   const keysH = vars.map((r) => eng.addr('Optimizer', 'H' + r));
   const kObj = eng.addr('Optimizer', objCell), kB = CONS_ROWS.map((r) => eng.addr('Optimizer', 'B' + r));
   const evaluate = (x) => {
     x.forEach((v, i) => eng.inputs.set(keysH[i], v));
     eng.memo.clear();
-    return { f: eng.v(kObj), g: kB.map((k) => eng.v(k)) };
+    return { f: eng.v(kObj), g: kB.map((k) => eng.v(k)).concat(extraEval.map((f) => f())) };
   };
   if (vars.length === 0) return { status: 13, message: 'Nenhum alimento na dieta.' };
   if (glo.some((v, j) => v > ghi[j])) return { status: 5, message: 'Há restrição com mínimo maior que o máximo.' };
@@ -14367,7 +14479,7 @@ function optimizeDiet(eng, cfg, opt = {}) {
     // ponto viável de custo mínimo como partida extra
     eng.set('Optimizer', 'E4', 1);
     const kCost = eng.addr('Optimizer', 'E5');
-    const evalCost = (x) => { x.forEach((v, i) => eng.inputs.set(keysH[i], v)); eng.memo.clear(); return { f: eng.v(kCost), g: kB.map((k) => eng.v(k)) }; };
+    const evalCost = (x) => { x.forEach((v, i) => eng.inputs.set(keysH[i], v)); eng.memo.clear(); return { f: eng.v(kCost), g: kB.map((k) => eng.v(k)).concat(extraEval.map((f) => f())) }; };
     const rc = slp({ x0: res.x, lo, hi, glo, ghi, evaluate: evalCost }, opt);
     eng.set('Optimizer', 'E4', cfg.objective);
     if (rc.status <= 3) { const r = slp({ x0: rc.x, lo, hi, glo, ghi, evaluate }, opt); runs.push(r); if (better(r, res)) res = r; }
@@ -15141,7 +15253,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15155,7 +15267,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15302,7 +15414,7 @@ function renderResults() {
       h('div', { class: 'big' }, h('span', {}, 'Custo da dieta'), h('b', {}, cell('I18')), h('em', {}, R('J18'))),
       typeof cpp === 'number' ? h('div', { class: 'big' }, h('span', {}, 'Custo por kg de produto'), h('b', {}, cell('I19')), h('em', {}, R('J19'))) : null,
     ),
-    lim ? h('p', { class: 'note' }, `Nutriente limitante: ${lim === 'EM' ? 'energia metabolizável' : 'proteína metabolizável'}.`) : null,
+    lim ? h('p', { class: 'note lim-note' }, `Nutriente limitante: ${lim === 'EM' ? 'energia metabolizável' : 'proteína metabolizável'}.`) : null,
     h('h3', {}, 'Balanço de energia e proteína metabolizáveis'),
     h('div', { class: 'scroll' }, h('table', { class: 'bal' },
       h('thead', {},
@@ -15339,6 +15451,7 @@ function renderMinerals() {
   const G = (a1) => get('Reports', a1);
   const pct = (v) => (typeof v === 'number' ? fmt(v * 100, 0) + '%' : fmt(v));
   const cls = (v) => (typeof v === 'number' ? (v < 1 ? 'neg' : v > 3 ? 'warn' : 'pos') : '');
+  const ratio = (c) => { const f = G(c + '30'), e = G(c + '37'); return typeof f === 'number' && typeof e === 'number' && e > 0 ? f / e : G(c + '39'); };
   return h('section', {}, h('h3', {}, 'Minerais e vitaminas'),
     h('div', { class: 'scroll' }, h('table', { class: 'min' },
       h('thead', {}, h('tr', {}, h('th', {}), cols.map((c) => h('th', {}, G(c + '6')))), h('tr', { class: 'units' }, h('th', {}), cols.map((c) => h('th', {}, G(c + '7'))))),
@@ -15346,7 +15459,8 @@ function renderMinerals() {
         h('tr', {}, h('th', {}, 'Fornecido'), cols.map((c) => h('td', {}, fmt(G(c + '30'), 1)))),
         h('tr', {}, h('th', {}, 'Exigido'), cols.map((c) => h('td', {}, fmt(G(c + '37'), 1)))),
         h('tr', {}, h('th', {}, 'Balanço'), cols.map((c) => h('td', {}, fmt(G(c + '38'), 1)))),
-        h('tr', {}, h('th', {}, 'Fornecido / exigido'), cols.map((c) => h('td', { class: cls(G(c + '39')) }, pct(G(c + '39')))))))));
+        // relação calculada aqui: a linha 39 da planilha mostra o balanço (%) quando há deficit, não a relação
+        h('tr', {}, h('th', {}, 'Fornecido / exigido'), cols.map((c) => { const r = ratio(c); return h('td', { class: cls(r) }, pct(r)); }))))));
 }
 
 
@@ -15809,6 +15923,148 @@ function renderLibManager() {
 
 // ------------------------------------------------------------------ ciclo
 let pending = false;
+// ------------------------------------------------------------------ identificação e relatório em PDF
+let printTitle = null;
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** nome de arquivo: "BCNRM - Fazenda - Dieta - AAAA-MM-DD" (sem caracteres proibidos) */
+function docName() {
+  const parts = [state.meta?.fazenda, state.meta?.dieta].map((s) => String(s || '').trim()).filter(Boolean);
+  const nm = ['BCNRM', ...(parts.length ? parts : ['Dieta']), todayISO()].join(' - ');
+  return nm.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim();
+}
+function buildPrintHead() {
+  const ph = $('#print-head'); if (!ph) return;
+  const val = (a1) => {
+    const el = document.querySelector(`#inputs [data-a1="${a1}"]`); if (!el) return '—';
+    if (el.tagName === 'SELECT') return el.selectedOptions[0]?.textContent || '—';
+    const u = el.closest('.field')?.querySelector('em.unit')?.textContent || '';
+    return el.value === '' ? '—' : `${fmt(+el.value, Number.isInteger(+el.value) ? 0 : 2)} ${u}`.trim();
+  };
+  const lbl = (a1) => document.querySelector(`#inputs [data-field="${a1}"] .lbl`)?.textContent || a1;
+  const d = new Date(); const lic = $('#lic-info')?.firstChild?.textContent?.split(' · ')[0] || '';
+  const fields = ['D7', 'D4', 'D14', 'D22', 'D12', 'D15', 'D16', 'D17', 'D18', 'D89', 'D55', 'D56'];
+  ph.innerHTML = '';
+  ph.append(
+    h('div', { class: 'ph-top' },
+      h('div', {}, h('div', { class: 'ph-farm' }, state.meta.fazenda || 'Fazenda não informada'), h('div', { class: 'ph-diet' }, state.meta.dieta || 'Dieta sem nome')),
+      h('div', { class: 'ph-meta' }, `Emitido em ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`, h('br'),
+        'BCNRM 2016 (NASEM) · versão web', lic ? h('br') : null, lic || null)),
+    h('div', { class: 'ph-animal' }, fields.filter((a1) => document.querySelector(`#inputs [data-a1="${a1}"]`) && !document.querySelector(`#inputs [data-field="${a1}"]`)?.classList.contains('na'))
+      .map((a1) => h('div', {}, h('span', {}, lbl(a1)), h('b', {}, val(a1))))));
+}
+function preparePrint(mode) {
+  document.body.classList.remove('print-tech', 'print-field');
+  document.body.classList.add('print-' + mode);
+  buildPrintHead();
+  if (mode === 'field') buildFieldReport(); else $('#print-field').innerHTML = '';
+  if (!printTitle) { printTitle = document.title; document.title = docName() + (mode === 'field' ? ' - campo' : ' - técnico'); }
+}
+window.bcnrmPrepararRelatorio = preparePrint; // usado nos testes automáticos (gera o PDF sem a janela de impressão)
+function endPrint() {
+  document.body.classList.remove('print-tech', 'print-field');
+  if (printTitle) { document.title = printTitle; printTitle = null; }
+}
+function savePDF(mode = 'tech') {
+  preparePrint(mode);
+  window.print();
+  setTimeout(endPrint, 1500);
+}
+
+// ------------------------------------------------------------------ fabricação (mistura por batida)
+const isImp = () => +state.inputs.D5 === 2;
+function mixData() {
+  const R = (a1) => get('Reports', a1);
+  const all = state.diet.map((f, i) => ({ id: f.id, name: f.name, mn: numOr(R('G' + (40 + i))), ms: numOr(R('I' + (40 + i))), forage: numOr(f.comp?.[1]) >= 50 }))
+    .filter((f) => f.mn > 0);
+  const conc = state.mix.modo === 'conc';
+  const rows = conc ? all.filter((f) => !f.forage) : all;
+  const out = conc ? all.filter((f) => f.forage) : [];
+  const totMN = rows.reduce((a, f) => a + f.mn, 0), totMS = rows.reduce((a, f) => a + f.ms, 0);
+  const lote = +state.mix.lote > 0 ? +state.mix.lote : 1000, n = +state.mix.animais > 0 ? Math.round(+state.mix.animais) : 0;
+  return { rows, out, totMN, totMS, lote, n, conc, unit: isImp() ? 'lb' : 'kg' };
+}
+function mixTable(d) {
+  const u = d.unit;
+  const head = [h('th', {}, 'Ingrediente'), h('th', {}, '% na mistura (MN)'), h('th', {}, `${u} por batida de ${fmt(d.lote, 0)} ${u}`), h('th', {}, `${u} MN/animal/dia`)];
+  if (d.n) head.push(h('th', {}, `${u} MN/dia (${d.n} animais)`));
+  const body = d.rows.map((f) => {
+    const p = d.totMN > 0 ? f.mn / d.totMN : 0;
+    const tds = [h('td', {}, `${f.id} · ${f.name}`), h('td', {}, fmt(p * 100, 2)), h('td', {}, fmt(p * d.lote, d.lote >= 100 ? 1 : 2)), h('td', {}, fmt(f.mn, 2))];
+    if (d.n) tds.push(h('td', {}, fmt(f.mn * d.n, 1)));
+    return h('tr', {}, tds);
+  });
+  const foot = [h('td', {}, 'Total'), h('td', {}, '100,00'), h('td', {}, fmt(d.lote, d.lote >= 100 ? 1 : 2)), h('td', {}, fmt(d.totMN, 2))];
+  if (d.n) foot.push(h('td', {}, fmt(d.totMN * d.n, 1)));
+  return h('table', { class: 'mix' }, h('thead', {}, h('tr', {}, head)), h('tbody', {}, body), h('tfoot', {}, h('tr', {}, foot)));
+}
+function mixNotes(d) {
+  const u = d.unit, notes = [];
+  if (d.totMN > 0) notes.push(`Matéria seca da mistura: ${fmt((d.totMS / d.totMN) * 100, 1)}%. ${d.conc ? 'Concentrado' : 'Dieta'} por animal: ${fmt(d.totMN, 2)} ${u} MN/dia (${fmt(d.totMS, 2)} ${u} MS).`);
+  if (d.n && d.totMN > 0) { const tot = d.totMN * d.n; notes.push(`Lote de ${d.n} animais: ${fmt(tot, 0)} ${u} de ${d.conc ? 'concentrado' : 'dieta'} por dia, ou ${fmt(tot / d.lote, 1)} batida(s) de ${fmt(d.lote, 0)} ${u}.`); }
+  if (d.conc && d.out.length) notes.push('Volumoso fornecido à parte: ' + d.out.map((f) => `${f.name} ${fmt(f.mn, 2)} ${u} MN/animal/dia` + (d.n ? ` (${fmt(f.mn * d.n, 0)} ${u}/dia no lote)` : '')).join('; ') + '.');
+  if (d.conc && !d.out.length) notes.push('Nenhum alimento com 50% ou mais de volumoso na dieta: a mistura é a dieta inteira.');
+  return notes;
+}
+function renderMixControls() {
+  const root = $('#mix'); if (!root) return;
+  root.innerHTML = '';
+  const u = isImp() ? 'lb' : 'kg';
+  root.append(h('div', { class: 'mix-top' },
+    h('label', {}, 'O que misturar', h('select', { onchange: (e) => { state.mix.modo = e.target.value; refreshMix(); save(); } },
+      h('option', { value: 'total', selected: state.mix.modo !== 'conc' }, 'Dieta total (com volumoso)'),
+      h('option', { value: 'conc', selected: state.mix.modo === 'conc' }, 'Só o concentrado (volumoso à parte)'))),
+    h('label', {}, `Tamanho da batida (${u} MN)`, h('input', { type: 'number', min: 1, step: 'any', value: state.mix.lote ?? 1000, oninput: (e) => { state.mix.lote = +e.target.value || null; refreshMix(); save(); } })),
+    h('label', {}, 'Nº de animais (opcional)', h('input', { type: 'number', min: 0, step: 1, value: state.mix.animais ?? '', placeholder: '—', oninput: (e) => { state.mix.animais = e.target.value === '' ? null : +e.target.value; refreshMix(); save(); } }))),
+    h('div', { id: 'mix-out' }));
+  refreshMix();
+}
+function refreshMix() {
+  const out = $('#mix-out'); if (!out) return;
+  const d = mixData();
+  out.innerHTML = '';
+  out.append(h('div', { class: 'scroll' }, mixTable(d)), ...mixNotes(d).map((t) => h('p', { class: 'note' }, t)));
+}
+
+// ------------------------------------------------------------------ relatório de campo
+function buildFieldReport() {
+  const pf = $('#print-field'); if (!pf) return;
+  const R = (a1) => get('Reports', a1);
+  const u = isImp() ? 'lb' : 'kg';
+  pf.innerHTML = '';
+  // dieta
+  const rows = state.diet.map((f, i) => ({ f, ms: numOr(R('I' + (40 + i))), pms: numOr(R('J' + (40 + i))) * 100, mn: numOr(R('G' + (40 + i))), pmn: numOr(R('H' + (40 + i))) * 100 })).filter((r) => r.ms > 0);
+  const tMS = rows.reduce((a, r) => a + r.ms, 0), tMN = rows.reduce((a, r) => a + r.mn, 0);
+  pf.append(h('h2', {}, 'Dieta (por animal por dia)'), h('table', {},
+    h('thead', {}, h('tr', {}, h('th', {}, 'Ingrediente'), h('th', {}, '% MS'), h('th', {}, `${u} MS`), h('th', {}, '% MN'), h('th', {}, `${u} MN`))),
+    h('tbody', {}, rows.map((r) => h('tr', {}, h('td', {}, `${r.f.id} · ${r.f.name}`), h('td', {}, fmt(r.pms, 2)), h('td', {}, fmt(r.ms, 2)), h('td', {}, fmt(r.pmn, 2)), h('td', {}, fmt(r.mn, 2))))),
+    h('tfoot', {}, h('tr', {}, h('td', {}, 'Total'), h('td', {}, '100,00'), h('td', {}, fmt(tMS, 2)), h('td', {}, '100,00'), h('td', {}, fmt(tMN, 2))))));
+  // desempenho
+  const me = R('D16'), mp = R('D17');
+  const gmd = typeof me === 'number' && typeof mp === 'number' ? Math.min(me, mp) : me;
+  const custo = R('I18');
+  const box = (l, v, un) => h('div', {}, h('span', {}, l), h('b', {}, v), h('span', {}, un));
+  pf.append(h('h2', {}, 'Desempenho esperado'), h('div', { class: 'pf-perf' },
+    box('Ganho médio diário', fmt(gmd, 2), `${u}/dia`), box('Consumo de matéria seca', fmt(R('I16'), 2), `${u} MS/dia`),
+    box('Consumo de matéria natural', fmt(tMN, 2), `${u} MN/dia`),
+    typeof custo === 'number' && custo > 0 ? box('Custo da dieta', fmt(custo, 2), 'por animal/dia') : box('Custo da dieta', '—', 'preços não informados')));
+  // níveis nutricionais
+  const dmiKg = numOr(R('I16')) / (isImp() ? 2.20462 : 1);
+  const pctMS = (g) => (typeof g === 'number' && dmiKg > 0 ? g / (dmiKg * 10) : null);
+  const nut = [
+    ['Matéria seca', R('D21'), 1, '% MN'], ['Proteína bruta (PB)', R('D23'), 1, '% MS'], ['NDT', R('I20'), 1, '% MS'],
+    ['EM', R('I21'), 2, R('J21')], ['ELm', R('I22'), 2, R('J22')], ['ELg', R('I23'), 2, R('J23')],
+    ['FDN', R('D30'), 1, '% MS'], ['FDN fisicamente efetiva (FDNfe)', R('D32'), 1, '% MS'], ['Amido', R('D29'), 1, '% MS'],
+    ['Extrato etéreo', R('D24'), 1, '% MS'], ['CNF', R('D27'), 1, '% MS'], ['Volumoso', R('D22'), 1, '% MS'],
+    ['Cálcio (Ca)', pctMS(R('Q30')), 2, '% MS'], ['Fósforo (P)', pctMS(R('R30')), 2, '% MS'], ['PDR', R('I27'), 1, '% PB'],
+  ];
+  pf.append(h('h2', {}, 'Níveis nutricionais da dieta'), h('div', { class: 'pf-nut' },
+    nut.map(([l, v, dd, un]) => h('div', {}, h('span', {}, l), h('b', {}, `${fmt(v, dd)} ${typeof un === 'string' ? un.replace('%DM', '% MS') : ''}`)))));
+  // fabricação
+  const d = mixData();
+  pf.append(h('h2', {}, `Fabricação: ${d.conc ? 'mistura do concentrado' : 'mistura da dieta total'}`), mixTable(d), ...mixNotes(d).map((t) => h('p', { class: 'pf-note' }, t)));
+  pf.append(h('div', { class: 'pf-sign' }, h('div', {}, 'Responsável técnico'), h('div', {}, 'Responsável pela fazenda')));
+}
+
 function update() {
   if (pending) return;
   pending = true;
@@ -15819,6 +16075,7 @@ function update() {
     refreshInputs();
     refreshDiet();
     renderResults();
+    refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
     markTabStale();
@@ -15828,6 +16085,11 @@ function update() {
 }
 function load(st) {
   Object.assign(state, JSON.parse(JSON.stringify(st)));
+  state.inputs = { ...defaultState().inputs, ...(st.inputs || {}) }; // cenário com só parte das entradas (ex.: gerado por tools/dieta.mjs)
+  state.meta = { fazenda: '', dieta: '', ...(st.meta || {}) };
+  if ($('#meta-fazenda')) { $('#meta-fazenda').value = state.meta.fazenda; $('#meta-dieta').value = state.meta.dieta; }
+  state.mix = { lote: 1000, animais: null, modo: 'total', ...(st.mix || {}) };
+  renderMixControls();
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
   optResult = null; dmrResult = null; tabResult = null;
   renderInputs(); renderDiet(); renderDMR(); renderTables(); update();
@@ -15849,14 +16111,18 @@ function init() {
   $('#btn-export').addEventListener('click', () => {
     const used = new Set(state.diet.map((f) => f.id));
     const blob = new Blob([JSON.stringify({ ...state, userLib: USER_LIB.filter((f) => used.has(f.id)) }, null, 1)], { type: 'application/json' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: 'cenario-bcnrm.json' }); a.click();
+    const a = h('a', { href: URL.createObjectURL(blob), download: docName() + '.json' }); a.click();
   });
   $('#btn-import').addEventListener('change', async (e) => {
     const file = e.target.files[0]; if (!file) return;
     try { const d = JSON.parse(await file.text()); if (d.userLib) mergeUserLib(d.userLib); delete d.userLib; load(d); $('#intake').value = state.intake; } catch (_) { alert('Arquivo inválido.'); }
     e.target.value = '';
   });
-  $('#btn-print').addEventListener('click', () => window.print());
+  for (const k of ['fazenda', 'dieta']) $('#meta-' + k).addEventListener('input', (e) => { state.meta[k] = e.target.value; save(); });
+  $('#btn-print').addEventListener('click', () => { $('#pdf-dialog').returnValue = ''; $('#pdf-dialog').showModal(); });
+  $('#pdf-dialog').addEventListener('close', () => { const v = $('#pdf-dialog').returnValue; if (v === 'tech' || v === 'field') setTimeout(() => savePDF(v), 50); });
+  addEventListener('beforeprint', () => { if (!/print-(tech|field)/.test(document.body.className)) preparePrint('tech'); });
+  addEventListener('afterprint', endPrint);
   let st = defaultState();
   try { const saved = JSON.parse(localStorage.getItem('bcnrm-web:last')); if (saved && saved.inputs) st = saved; } catch (_) { /* ignora */ }
   load(st);
