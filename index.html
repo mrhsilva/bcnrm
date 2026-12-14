@@ -55,6 +55,7 @@ main { display: grid; grid-template-columns: minmax(360px, 470px) minmax(0, 1fr)
 #diet input.feed { width: 100%; min-width: 220px; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; }
 #diet input.pct { width: 70px; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: right; }
 #diet tfoot td { font-weight: 600; border-bottom: 0; }
+#diet input.price { width: 76px; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: right; }
 #diet-sum.bad { color: var(--neg); }
 button.x { border: 0; background: none; color: var(--muted); font-size: 18px; cursor: pointer; }
 button.x:hover { color: var(--neg); }
@@ -254,6 +255,8 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   #diet td:first-child { width: 44%; }
   #diet input.feed { width: 100%; }
   #diet input.pct { width: 50px; }
+  #diet input.price { border: 0; padding: 0; background: none; width: 50px; }
+  #econ-card { break-inside: avoid; } #econ .mix-top input { border: 0; padding: 0; width: auto; font-weight: 700; }
   #lic-info a { display: none; }
   #diet .tag { display: none; }
   table.bal th, table.bal td { padding: 2px 5px; }
@@ -303,9 +306,9 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <section class="panel card">
       <h2>Dieta</h2>
       <table id="diet">
-        <thead><tr><th>Alimento</th><th class="n">% MS</th><th class="n" id="th-dm">kg MS/d</th><th class="n" id="th-af">kg MN/d</th><th class="n">% MN</th><th class="n">PB</th><th class="n">FDN</th><th class="n">NDT</th><th></th></tr></thead>
+        <thead><tr><th>Alimento</th><th class="n">% MS</th><th class="n" id="th-dm">kg MS/d</th><th class="n" id="th-af">kg MN/d</th><th class="n">% MN</th><th class="n" title="Preço em R$ por tonelada de matéria natural">R$/t MN</th><th class="n">PB</th><th class="n">FDN</th><th class="n">NDT</th><th></th></tr></thead>
         <tbody></tbody>
-        <tfoot><tr><td>Total</td><td class="n" id="diet-sum"></td><td class="n" id="diet-dm"></td><td class="n" id="diet-af"></td><td colspan="5"></td></tr></tfoot>
+        <tfoot><tr><td>Total</td><td class="n" id="diet-sum"></td><td class="n" id="diet-dm"></td><td class="n" id="diet-af"></td><td></td><td class="n" id="diet-price"></td><td colspan="4"></td></tr></tfoot>
       </table>
       <div class="diet-bar">
         <button id="add-feed">+ Adicionar alimento</button>
@@ -316,6 +319,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <div id="print-field" class="print-only"></div>
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
+    <section class="panel card" id="econ-card"><h2>Custos e indicadores econômicos</h2><div id="econ"></div></section>
     <section class="panel card" id="alerts-card"><h2>Alertas da dieta</h2><div id="alerts"></div></section>
     <details class="panel card opt-card" id="dmr-card"><summary><h2>Consumo de MS requerido (DMR)</h2><span class="hint">quanto comer para atingir o GMD desejado</span></summary><div id="dmr"></div></details>
     <details class="panel card opt-card" id="tab-card"><summary><h2>Tabelas de exigências</h2><span class="hint">as tabelas T1.1 a T3.2 do NASEM, geradas para o seu cenário</span></summary><div id="tables"></div></details>
@@ -15265,7 +15269,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15279,7 +15283,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15367,6 +15371,8 @@ function renderDiet() {
       h('td', {}, h('div', { class: 'feedcell' }, sel, f.edited ? h('span', { class: 'tag', title: 'Composição alterada só nesta dieta' }, 'editado') : null)),
       h('td', {}, h('input', { type: 'number', step: 'any', class: 'pct', value: f.pct, oninput: (e) => { state.diet[i].pct = +e.target.value || 0; update(); } })),
       h('td', { class: 'n', 'data-d': 'AE' + r }), h('td', { class: 'n', 'data-d': 'AC' + r }), h('td', { class: 'n', 'data-d': 'AD' + r, 'data-pct': 1 }),
+      h('td', { class: 'n' }, h('input', { type: 'number', step: 'any', min: 0, class: 'price', value: f.comp[0] || '', placeholder: '0', title: 'Preço do alimento em R$ por tonelada de matéria natural',
+        oninput: (e) => { state.diet[i].comp[0] = Math.max(0, +e.target.value || 0); optResult = null; update(); } })),
       h('td', { class: 'n' }, fmt(f.comp[3], 1)), h('td', { class: 'n' }, fmt(f.comp[11], 1)), h('td', { class: 'n' }, fmt(f.comp[13], 1)),
       h('td', { class: 'acts' }, h('button', { class: 'ed', title: 'Editar composição e preço', onclick: () => openFeedEditor({ mode: 'diet', index: i }) }, '✎'),
         h('button', { class: 'x', title: 'Remover', onclick: () => { state.diet.splice(i, 1); optResult = null; update(); renderDiet(); } }, '×')),
@@ -15386,6 +15392,9 @@ function refreshDiet() {
   const imp = +state.inputs.D5 === 2;
   $('#intake-unit').textContent = imp ? 'lb/d' : 'kg/d';
   $('#diet-af').textContent = fmt(get('Inputs', 'AC27'), 2);
+  const mn = numOr(get('Inputs', 'AC27')), cst = numOr(get('Reports', 'I18'));
+  $('#diet-price').textContent = mn > 0 && cst > 0 ? fmt(cst / mn * 1000, 0) : '';
+  $('#diet-price').title = 'Custo da dieta em R$ por tonelada de matéria natural';
 }
 
 // ------------------------------------------------------------------ resultados
@@ -15405,6 +15414,7 @@ const TR = {
 };
 const tr = (s) => TR[s] || s;
 const unitPt = (u) => (u === 'd' ? 'dias' : u);
+const brl = (u) => String(u ?? '').replace(/(^|[^R])\$/g, '$1R$');
 function kv(label, value, unit) { return h('div', { class: 'kv' }, h('span', {}, label), h('b', {}, value), h('em', {}, unit || '')); }
 function renderResults() {
   const R = (a1) => get('Reports', a1);
@@ -15423,8 +15433,8 @@ function renderResults() {
   root.append(
     h('div', { class: 'hero' }, perf,
       h('div', { class: 'big' }, h('span', {}, 'CMS real × previsto'), h('b', {}, cell('I16') + ' / ' + cell('I17')), h('em', {}, R('J16'))),
-      h('div', { class: 'big' }, h('span', {}, 'Custo da dieta'), h('b', {}, cell('I18')), h('em', {}, R('J18'))),
-      typeof cpp === 'number' ? h('div', { class: 'big' }, h('span', {}, 'Custo por kg de produto'), h('b', {}, cell('I19')), h('em', {}, R('J19'))) : null,
+      h('div', { class: 'big' }, h('span', {}, 'Custo da dieta'), h('b', {}, cell('I18')), h('em', {}, brl(R('J18')))),
+      typeof cpp === 'number' ? h('div', { class: 'big' }, h('span', {}, 'Custo por kg de produto'), h('b', {}, cell('I19')), h('em', {}, brl(R('J19')))) : null,
     ),
     lim ? h('p', { class: 'note lim-note' }, `Nutriente limitante: ${lim === 'EM' ? 'energia metabolizável' : 'proteína metabolizável'}.`) : null,
     h('h3', {}, 'Balanço de energia e proteína metabolizáveis'),
@@ -15475,6 +15485,58 @@ function renderMinerals() {
         h('tr', {}, h('th', {}, 'Fornecido / exigido'), cols.map((c) => { const r = ratio(c); return h('td', { class: cls(r) }, pct(r)); }))))));
 }
 
+
+// ------------------------------------------------------------------ custos e indicadores econômicos
+function econData() {
+  const R = (a1) => numOr(get('Reports', a1));
+  const imp = +state.inputs.D5 === 2;
+  const cost = R('I18'), dmi = R('I16'), mn = numOr(get('Inputs', 'AC27'));
+  const me = get('Reports', 'D16'), mp = get('Reports', 'D17');
+  const gmd = typeof me === 'number' && typeof mp === 'number' ? Math.min(me, mp) : numOr(me);
+  const e = state.econ || {};
+  const pi = numOr(+state.inputs.D16), pf = numOr(+state.inputs.D17);
+  const rcI = numOr(+e.rcIni) / 100, rcF = numOr(+e.rcFin) / 100;
+  const rg = !imp && pf > pi && rcI > 0 && rcF > 0 ? (pf * rcF - pi * rcI) / (pf - pi) : null; // rendimento do ganho
+  const arrDia = rg && gmd > 0 ? (gmd * rg) / 15 : null;
+  const outros = numOr(+e.outros);
+  const perArroba = arrDia && cost > 0 ? (cost + outros) / arrDia : null;
+  const preco = numOr(+e.arroba);
+  return { imp, cost, outros, dmi, gmd, tMN: mn > 0 ? (cost / mn) * 1000 : 0, kgMS: dmi > 0 ? cost / dmi : 0, kgGain: gmd > 0 && cost > 0 ? (cost + outros) / gmd : null,
+    rg, arrDia, perArroba, perArrobaFeed: arrDia && cost > 0 ? cost / arrDia : null, margem: perArroba && preco > 0 ? preco - perArroba : null, preco };
+}
+function renderEconControls() {
+  const root = $('#econ'); if (!root) return;
+  root.innerHTML = '';
+  const e = state.econ;
+  const inp = (key, ph, step = 'any') => h('input', { type: 'number', min: 0, step, value: e[key] ?? '', placeholder: ph, oninput: (ev) => { state.econ[key] = ev.target.value === '' ? null : +ev.target.value; refreshEcon(); save(); } });
+  root.append(h('div', { class: 'mix-top' },
+    h('label', {}, 'Rendimento de carcaça na entrada (%)', inp('rcIni', '50')),
+    h('label', {}, 'Rendimento de carcaça na saída (%)', inp('rcFin', '55')),
+    h('label', {}, 'Outros custos (R$/animal/dia)', inp('outros', '0')),
+    h('label', {}, 'Preço da arroba (R$/@, opcional)', inp('arroba', '—'))),
+    h('div', { id: 'econ-out' }));
+  refreshEcon();
+}
+function refreshEcon() {
+  const out = $('#econ-out'); if (!out) return;
+  const d = econData();
+  out.innerHTML = '';
+  if (!(d.cost > 0)) { out.append(h('p', { class: 'note' }, 'Informe o preço dos alimentos (R$/t MN) na coluna de preço da dieta para ver os custos.')); return; }
+  const m = d.imp ? 'lb' : 'kg';
+  out.append(h('div', { class: 'kvs' },
+    kv('Custo alimentar', fmt(d.cost, 2), 'R$/animal/dia'),
+    d.outros ? kv('Custo total (alimentar + outros)', fmt(d.cost + d.outros, 2), 'R$/animal/dia') : null,
+    kv('Custo da dieta', fmt(d.tMN, 0), 'R$/t MN'),
+    kv('Custo da dieta', fmt(d.kgMS, 3), `R$/${m} MS`),
+    d.kgGain ? kv(d.outros ? 'Custo total por kg de ganho' : 'Custo alimentar por kg de ganho', fmt(d.kgGain, 2), `R$/${m} PC`) : null,
+    d.rg ? kv('Rendimento do ganho', fmt(d.rg * 100, 1), '% (carcaça do ganho)') : null,
+    d.arrDia ? kv('Arrobas produzidas', fmt(d.arrDia, 3), '@/animal/dia') : null,
+    d.perArrobaFeed ? kv('Custo alimentar da @ produzida', fmt(d.perArrobaFeed, 2), 'R$/@') : null,
+    d.outros && d.perArroba ? kv('Custo total da @ produzida', fmt(d.perArroba, 2), 'R$/@') : null,
+    d.margem !== null ? kv('Margem sobre a @ produzida', fmt(d.margem, 2), 'R$/@') : null));
+  if (d.imp) out.append(h('p', { class: 'note small' }, 'Os indicadores por arroba só aparecem no sistema métrico.'));
+  else if (d.rg) out.append(h('p', { class: 'note small' }, `Rendimento do ganho = (peso final × RC saída − peso inicial × RC entrada) ÷ (peso final − peso inicial). @ = 15 kg de carcaça. ${d.outros ? '' : 'Inclua em "outros custos" a operação, sanidade e mão de obra para ter o custo total da @.'}`));
+}
 
 // ------------------------------------------------------------------ alertas nutricionais
 const MIN_COLS = ['Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG'];
@@ -15537,7 +15599,7 @@ function renderAlerts() {
 
 // ------------------------------------------------------------------ otimizador (aba Optimizer + Solver)
 const OBJECTIVES = [
-  [1, 'Minimizar o custo da dieta ($/d)'],
+  [1, 'Minimizar o custo da dieta (R$/d)'],
   [2, 'Minimizar o custo por kg de produto permitido pela EM'],
   [3, 'Minimizar o custo por kg de produto permitido pela PM'],
   [4, 'Minimizar a PB da dieta (%MS)'],
@@ -15550,7 +15612,7 @@ const CONS_PT = {
 };
 const CONS_NOTE = { 17: 'Ganho pela equação empírica da ELg (NRC), igual à planilha. Para o ganho mostrado nos Resultados, use "GMD previsto" nas restrições adicionais.', 20: 'Na planilha esta linha se chama "|MP − ME|/ME allowable, %", mas a fórmula calcula custo ÷ produto permitido pela EM.' };
 let optResult = null, optBusy = false;
-const optUnit = (r) => { if (r === 20) return '$/' + (+state.inputs.D5 === 2 ? 'lb' : 'kg'); const a = String(engOpt.get('Optimizer', 'A' + r)); const i = a.lastIndexOf(','); return i >= 0 ? a.slice(i + 1).trim().replace('%DM', '%MS').replace('%CP', '%PB') : (r === 34 ? '' : ''); };
+const optUnit = (r) => { if (r === 20) return 'R$/' + (+state.inputs.D5 === 2 ? 'lb' : 'kg'); const a = String(engOpt.get('Optimizer', 'A' + r)); const i = a.lastIndexOf(','); return i >= 0 ? a.slice(i + 1).trim().replace('%DM', '%MS').replace('%CP', '%PB') : (r === 34 ? '' : ''); };
 const numOr = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 // restrições adicionais (não existem na planilha): calculadas sobre o motor do otimizador
 const XCONS = [
@@ -15623,6 +15685,14 @@ function renderOptimizer() {
     h('div', { class: 'opt-top' },
       h('label', {}, 'Objetivo ', objSel),
       h('button', { id: 'btn-opt', class: 'primary', onclick: runOptimizer }, 'Otimizar'),
+      h('button', { title: 'Objetivo: menor custo; restrição: GMD previsto ≥ GMD desejado (entradas)', onclick: () => {
+        const alvo = +state.inputs.D89;
+        if (!(alvo > 0)) { const st = $('#opt-status'); st.className = 'note bad'; st.textContent = 'Informe o "GMD desejado" nas entradas.'; return; }
+        state.opt.objective = 1; state.opt.extra = { ...(state.opt.extra || {}), gmd: { ...((state.opt.extra || {}).gmd || {}), min: alvo } };
+        optResult = null; renderOptimizer(); save();
+        if (!state.diet.some((f) => numOr(f.comp?.[0]) > 0)) { const st = $('#opt-status'); st.className = 'note bad'; st.textContent = 'Informe o preço dos alimentos (R$/t MN) na tabela da dieta.'; return; }
+        runOptimizer();
+      } }, 'Meta de GMD ao menor custo'),
       h('button', { id: 'btn-opt-apply', onclick: applyOptimized, disabled: true }, 'Usar esta solução na dieta'),
       h('button', { onclick: () => { state.opt.consMin = {}; state.opt.consMax = {}; state.opt.extra = {}; state.diet.forEach((f) => { delete f.min; delete f.max; }); optResult = null; renderOptimizer(); refreshOptimizer(); save(); } }, 'Limpar limites')),
     h('p', { id: 'opt-status', class: 'note' }),
@@ -15758,7 +15828,7 @@ function runDMR() {
       h('thead', {}, h('tr', {}, h('th', {}, 'Dieta'), h('th', { class: 'n' }, 'Antes'), h('th', { class: 'n' }, 'Com a DMR'))),
       h('tbody', {}, ...[
         ['NDT, ' + m + '/d', 'tdn', 3], ['EM, Mcal/d', 'me', 2], ['PM, ' + (r.imperial ? 'lb/d' : 'g/d'), 'mp', r.imperial ? 3 : 1],
-        ['PDR, ' + (r.imperial ? 'lb/d' : 'g/d'), 'rdp', r.imperial ? 3 : 1], ['Metano, L/d', 'ch4', 1], ['Custo, $/d', 'cost', 3],
+        ['PDR, ' + (r.imperial ? 'lb/d' : 'g/d'), 'rdp', r.imperial ? 3 : 1], ['Metano, L/d', 'ch4', 1], ['Custo, R$/d', 'cost', 3],
       ].map(([l, key, d]) => h('tr', {}, h('th', {}, l), h('td', { class: 'n' }, r.before[key] === null ? 'n/d' : fmt(r.before[key], d)), h('td', { class: 'n sol' }, r.after[key] === null ? 'n/d' : fmt(r.after[key], d)))))),
     h('p', { class: 'note small' }, 'O GMD permitido é o menor entre o da energia e o da proteína metabolizável.'));
   $('#btn-dmr-apply').disabled = !r.ok;
@@ -16162,7 +16232,10 @@ function buildFieldReport() {
   pf.append(h('h2', {}, 'Desempenho esperado'), h('div', { class: 'pf-perf' },
     box('Ganho médio diário', fmt(gmd, 2), `${u}/dia`), box('Consumo de matéria seca', fmt(R('I16'), 2), `${u} MS/dia`),
     box('Consumo de matéria natural', fmt(tMN, 2), `${u} MN/dia`),
-    typeof custo === 'number' && custo > 0 ? box('Custo da dieta', fmt(custo, 2), 'por animal/dia') : box('Custo da dieta', '—', 'preços não informados')));
+    typeof custo === 'number' && custo > 0 ? box('Custo alimentar', 'R$ ' + fmt(custo, 2), 'por animal/dia') : box('Custo alimentar', '—', 'preços não informados')));
+  const ec = econData();
+  if (ec.cost > 0) pf.append(h('p', { class: 'pf-note' }, [`Dieta: R$ ${fmt(ec.tMN, 0)}/t MN`, ec.kgGain ? `R$ ${fmt(ec.kgGain, 2)}/kg de ganho` : null,
+    ec.perArroba ? `R$ ${fmt(ec.perArroba, 2)}/@ produzida (custo alimentar${ec.outros ? ' + outros' : ''})` : null, ec.margem !== null ? `margem R$ ${fmt(ec.margem, 2)}/@` : null].filter(Boolean).join(' · ') + '.'));
   // níveis nutricionais
   const dmiKg = numOr(R('I16')) / (isImp() ? 2.20462 : 1);
   const pctMS = (g) => (typeof g === 'number' && dmiKg > 0 ? g / (dmiKg * 10) : null);
@@ -16192,6 +16265,7 @@ function update() {
     refreshDiet();
     renderResults();
     renderAlerts();
+    refreshEcon();
     refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
@@ -16207,6 +16281,8 @@ function load(st) {
   if ($('#meta-fazenda')) { $('#meta-fazenda').value = state.meta.fazenda; $('#meta-dieta').value = state.meta.dieta; }
   state.mix = { lote: 1000, animais: null, modo: 'total', ...(st.mix || {}) };
   renderMixControls();
+  state.econ = { rcIni: 50, rcFin: 55, arroba: null, outros: null, ...(st.econ || {}) };
+  renderEconControls();
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
   if (!state.opt.extra) state.opt.extra = {};
   optResult = null; dmrResult = null; tabResult = null;
