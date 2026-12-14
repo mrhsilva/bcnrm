@@ -182,6 +182,16 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
 #adapt-banner button, table.adapt button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
 table.adapt tr.sec td { font-weight: 700; color: var(--accent); padding-top: 10px; }
 table.adapt tr.tot td { font-weight: 600; }
+.sens-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0; }
+.sens-chart { border: 1px solid var(--line); border-radius: 8px; padding: 8px 8px 2px; }
+.sens-t { font-weight: 600; font-size: 13px; } .sens-t em { color: var(--muted); font-style: normal; font-weight: 400; font-size: 12px; }
+.sens-svg { width: 100%; height: auto; display: block; }
+.sens-svg .grid { stroke: #ecebe5; stroke-width: 1; } .sens-svg .ax { fill: var(--muted); font-size: 9.5px; }
+.sens-svg .ln { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.sens-svg .pt { fill: var(--accent); stroke: #fff; stroke-width: 2; } .sens-svg .pt.cur { fill: #fff; stroke: var(--accent); stroke-width: 2.5; }
+.sens-svg .hit { fill: transparent; cursor: pointer; } .sens-svg .tip { font-size: 11px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.sens-data summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 4px; }
+table.cmp td.best { color: #2f7a43; font-weight: 700; }
 table.adapt tr.acts td { border-bottom: 0; }
 .mix-top label.chk { display: flex; flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }
 .mix-top label.chk input { width: auto; }
@@ -199,6 +209,9 @@ tr.al2 td:nth-child(2) small { color: #9c2f1f; }
 .mix-top label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .mix-top input, .mix-top select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; width: 140px; color: var(--ink); background: #fff; }
 .mix-top select { width: 230px; }
+.ms-hoje { padding: 8px 10px; background: var(--bg); border-radius: 8px; } .ms-hoje .lbl { font-size: 12px; font-weight: 600; color: var(--muted); align-self: center; }
+.ms-hoje input { width: 90px !important; }
+ol.load-order { margin: 4px 0 4px 20px; padding: 0; font-size: 13px; } ol.load-order li { margin: 2px 0; }
 table.mix { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 table.mix th, table.mix td { padding: 5px 8px; border-bottom: 1px solid #f0efe9; text-align: right; }
 table.mix th:first-child, table.mix td:first-child { text-align: left; }
@@ -206,6 +219,14 @@ table.mix thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
 table.mix tfoot td { font-weight: 600; border-bottom: 0; }
 /* escolha do relatório */
 #pdf-dialog { width: 520px; }
+#scen-dialog { width: 640px; } .scen-box { padding: 18px 20px; display: grid; gap: 10px; }
+.scen-box h2 { margin: 0; font-size: 16px; } .scen-row { display: flex; gap: 8px; }
+.scen-row input { flex: 1; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+.scen-box button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.scen-box button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+table.scen { width: 100%; border-collapse: collapse; font-size: 13px; } table.scen td { padding: 6px 4px; border-bottom: 1px solid #f0efe9; vertical-align: middle; }
+table.scen td.d { color: var(--muted); white-space: nowrap; font-size: 12px; } table.scen td.a { text-align: right; white-space: nowrap; }
+.scen-search { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .pdf-box { padding: 18px 20px; display: grid; gap: 10px; }
 .pdf-box h2 { margin: 0 0 4px; font-size: 16px; }
 .pdf-opt { font: inherit; text-align: left; display: grid; gap: 3px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
@@ -224,25 +245,28 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   .lim-note { display: none; }
   .mix-top input, .mix-top select { border: 0; padding: 0; width: auto; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; }
   #mix-card { break-inside: avoid; }
+  .ms-hoje { background: none; padding: 0; }
   #alerts-card { break-inside: avoid; }
   table.alerts { font-size: 10px; } table.alerts small { font-size: 9px !important; } table.alerts .dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* relatório de campo: só o cabeçalho e o bloco #print-field */
   body.print-field main > aside, body.print-field .right > *:not(#print-field) { display: none !important; }
   body.print-tech #print-field { display: none !important; }
-  #print-field h2 { font-size: 12.5px; margin: 7px 0 3px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
+  #print-field h2 { font-size: 12px; margin: 5px 0 2px; border-bottom: 1.5px solid var(--accent); padding-bottom: 3px; color: var(--accent); }
   #print-field table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; break-inside: avoid; }
-  #print-field th, #print-field td { padding: 2px 6px; border-bottom: 1px solid #ebe9e1; text-align: right; }
+  #print-field th, #print-field td { padding: 1.5px 6px; border-bottom: 1px solid #ebe9e1; text-align: right; }
   #print-field th:first-child, #print-field td:first-child { text-align: left; }
   #print-field thead th { color: var(--muted); font-weight: 600; font-size: 10px; }
   #print-field tfoot td { font-weight: 700; border-bottom: 0; }
   #print-field .pf-perf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  #print-field .pf-perf div { background: var(--bg); border-radius: 6px; padding: 3px 8px; display: grid; }
-  #print-field .pf-perf span { color: var(--muted); font-size: 9.5px; } #print-field .pf-perf b { font-size: 15px; }
+  #print-field .pf-perf div { background: var(--bg); border-radius: 6px; padding: 2px 8px; display: grid; }
+  #print-field { font-size: 10px; }
+  body.print-field footer { margin-top: 2px !important; padding-top: 3px !important; font-size: 8px !important; } body.print-field footer * { margin-top: 0 !important; margin-bottom: 1px !important; font-size: 8px !important; }
+  #print-field .pf-perf span { color: var(--muted); font-size: 9px; } #print-field .pf-perf b { font-size: 13.5px; }
   #print-field .pf-nut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 18px; }
   #print-field .pf-nut div { display: flex; justify-content: space-between; border-bottom: 1px solid #f0efe9; padding: 2px 0; }
   #print-field .pf-nut span { color: var(--muted); }
   #print-field .pf-note { color: var(--muted); font-size: 9.5px; margin: 4px 0 0; }
-  #print-field .pf-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 16px; break-inside: avoid; }
+  #print-field .pf-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 10px; break-inside: avoid; }
   #print-field .pf-sign div { border-top: 1px solid var(--ink); padding-top: 4px; text-align: center; font-size: 10px; color: var(--muted); }
   .print-only { display: block; }
   main { display: block; padding: 0; }
@@ -265,6 +289,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   #diet input.pct { width: 50px; }
   #diet input.price { border: 0; padding: 0; background: none; width: 50px; }
   #econ-card { break-inside: avoid; }
+  #cmp .opt-top, #sens .opt-top button, .sens-data summary,
   #adapt-banner, table.adapt tr.acts, #adapt .mix-top button, #adapt label.chk { display: none !important; }
   #adapt .mix-top input { border: 0; padding: 0; background: none; font-weight: 700; }
   #proj select { border: 0; padding: 0; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; } #econ .mix-top input { border: 0; padding: 0; width: auto; font-weight: 700; }
@@ -289,6 +314,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   <h1>Exigências nutricionais de bovinos de corte<small>Motor de cálculo do BCNRM 2016 (NASEM, 8ª ed.) · v1.0.37.26 · uso didático</small></h1>
   <span class="sp"></span>
   <span id="timing"></span>
+  <button id="btn-scen" title="Cenários guardados neste aparelho">Meus cenários</button>
   <button id="btn-lib" title="Criar e editar seus alimentos">Minha biblioteca</button>
   <button id="btn-reset" title="Voltar ao exemplo da planilha">Exemplo</button>
   <label class="btn" title="Abrir cenário salvo">Abrir<input id="btn-import" type="file" accept=".json" hidden></label>
@@ -332,6 +358,8 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
     <section class="panel card" id="econ-card"><h2>Custos e indicadores econômicos</h2><div id="econ"></div></section>
+    <details class="panel card opt-card" id="cmp-card"><summary><h2>Comparar dietas</h2><span class="hint">desempenho, custo da @ e eficiência lado a lado</span></summary><div id="cmp"></div></details>
+    <details class="panel card opt-card" id="sens-card"><summary><h2>Sensibilidade</h2><span class="hint">GMD, custo da @ e eficiência quando consumo, volumoso ou preço mudam</span></summary><div id="sens"></div></details>
     <details class="panel card opt-card" id="adapt-card"><summary><h2>Dietas de adaptação</h2><span class="hint">escada de volumoso até a dieta final</span></summary><div id="adapt"></div></details>
     <details class="panel card opt-card" id="proj-card"><summary><h2>Projeção do confinamento</h2><span class="hint">dias até o abate, consumo, arrobas e custo do período</span></summary><div id="proj"></div></details>
     <section class="panel card" id="alerts-card"><h2>Alertas da dieta</h2><div id="alerts"></div></section>
@@ -15283,7 +15311,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null, compra: null, compraCab: null, juros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15297,7 +15325,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null, compra: null, compraCab: null, juros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15515,27 +15543,43 @@ function econData() {
   const outros = numOr(+e.outros);
   const perArroba = arrDia && cost > 0 ? (cost + outros) / arrDia : null;
   const preco = numOr(+e.arroba);
-  return { imp, cost, outros, dmi, gmd, tMN: mn > 0 ? (cost / mn) * 1000 : 0, kgMS: dmi > 0 ? cost / dmi : 0, kgGain: gmd > 0 && cost > 0 ? (cost + outros) / gmd : null,
+  const ch4d = !imp ? R('I37') * dmi : null; // g CH4/d (I37 = g/kg MS)
+  const eff = { ea: dmi > 0 && gmd > 0 ? gmd / dmi : null, ca: gmd > 0 ? dmi / gmd : null, eb: arrDia ? dmi / arrDia : null,
+    ch4d, ch4Gain: ch4d && gmd > 0 ? ch4d / gmd : null, ch4Arr: ch4d && arrDia ? ch4d / arrDia / 1000 : null };
+  return { eff, imp, cost, outros, dmi, gmd, tMN: mn > 0 ? (cost / mn) * 1000 : 0, kgMS: dmi > 0 ? cost / dmi : 0, kgGain: gmd > 0 && cost > 0 ? (cost + outros) / gmd : null,
     rg, arrDia, perArroba, perArrobaFeed: arrDia && cost > 0 ? cost / arrDia : null, margem: perArroba && preco > 0 ? preco - perArroba : null, preco };
 }
 function renderEconControls() {
   const root = $('#econ'); if (!root) return;
   root.innerHTML = '';
   const e = state.econ;
-  const inp = (key, ph, step = 'any') => h('input', { type: 'number', min: 0, step, value: e[key] ?? '', placeholder: ph, oninput: (ev) => { state.econ[key] = ev.target.value === '' ? null : +ev.target.value; refreshEcon(); save(); } });
+  const inp = (key, ph, step = 'any') => h('input', { type: 'number', min: 0, step, value: e[key] ?? '', placeholder: ph, oninput: (ev) => { state.econ[key] = ev.target.value === '' ? null : +ev.target.value; refreshEcon(); save(); if (projResult) { const o = $('#proj-out'); o.innerHTML = ''; o.append(...projView(projResult).filter(Boolean)); } } });
   root.append(h('div', { class: 'mix-top' },
     h('label', {}, 'Rendimento de carcaça na entrada (%)', inp('rcIni', '50')),
     h('label', {}, 'Rendimento de carcaça na saída (%)', inp('rcFin', '55')),
     h('label', {}, 'Outros custos (R$/animal/dia)', inp('outros', '0')),
-    h('label', {}, 'Preço da arroba (R$/@, opcional)', inp('arroba', '—'))),
+    h('label', {}, 'Preço de venda da @ (R$/@ carcaça)', inp('arroba', '—')),
+    h('label', {}, 'Compra do animal (R$/@, PV ÷ 30)', inp('compra', '—')),
+    h('label', {}, 'ou compra (R$/cabeça)', inp('compraCab', '—')),
+    h('label', {}, 'Juros sobre o animal (% ao mês)', inp('juros', '0'))),
     h('div', { id: 'econ-out' }));
   refreshEcon();
+}
+function effBlock(d) {
+  const m = d.imp ? 'lb' : 'kg', f = d.eff;
+  return [h('h3', {}, 'Eficiência'), h('div', { class: 'kvs' },
+    f.ea ? kv('Eficiência alimentar', fmt(f.ea, 3), `${m} ganho/${m} MS`) : null,
+    f.ca ? kv('Conversão alimentar', fmt(f.ca, 2), `${m} MS/${m} ganho`) : null,
+    f.eb ? kv('Eficiência biológica', fmt(f.eb, 1), `${m} MS/@ produzida`) : null,
+    f.ch4d ? kv('Metano entérico', fmt(f.ch4d, 0), 'g/animal/dia') : null,
+    f.ch4Gain ? kv('Metano por kg de ganho', fmt(f.ch4Gain, 0), 'g CH₄/kg PC') : null,
+    f.ch4Arr ? kv('Metano por @ produzida', fmt(f.ch4Arr, 2), 'kg CH₄/@') : null)];
 }
 function refreshEcon() {
   const out = $('#econ-out'); if (!out) return;
   const d = econData();
   out.innerHTML = '';
-  if (!(d.cost > 0)) { out.append(h('p', { class: 'note' }, 'Informe o preço dos alimentos (R$/t MN) na coluna de preço da dieta para ver os custos.')); return; }
+  if (!(d.cost > 0)) { out.append(h('p', { class: 'note' }, 'Informe o preço dos alimentos (R$/t MN) na coluna de preço da dieta para ver os custos.'), ...effBlock(d)); return; }
   const m = d.imp ? 'lb' : 'kg';
   out.append(h('div', { class: 'kvs' },
     kv('Custo alimentar', fmt(d.cost, 2), 'R$/animal/dia'),
@@ -15548,6 +15592,8 @@ function refreshEcon() {
     d.perArrobaFeed ? kv('Custo alimentar da @ produzida', fmt(d.perArrobaFeed, 2), 'R$/@') : null,
     d.outros && d.perArroba ? kv('Custo total da @ produzida', fmt(d.perArroba, 2), 'R$/@') : null,
     d.margem !== null ? kv('Margem sobre a @ produzida', fmt(d.margem, 2), 'R$/@') : null));
+  out.append(...effBlock(d));
+  out.append(h('p', { class: 'note small' }, 'Eficiência alimentar = GMD ÷ CMS; conversão = CMS ÷ GMD; eficiência biológica = kg de MS consumida por @ produzida. Ponto de equilíbrio, resultado e rentabilidade do período estão na Projeção do confinamento.'));
   if (d.imp) out.append(h('p', { class: 'note small' }, 'Os indicadores por arroba só aparecem no sistema métrico.'));
   else if (d.rg) out.append(h('p', { class: 'note small' }, `Rendimento do ganho = (peso final × RC saída − peso inicial × RC entrada) ÷ (peso final − peso inicial). @ = 15 kg de carcaça. ${d.outros ? '' : 'Inclua em "outros custos" a operação, sanidade e mão de obra para ter o custo total da @.'}`));
 }
@@ -15568,12 +15614,12 @@ function simulateFeedlot() {
     eng2.set('Inputs', 'D16', bw); eng2.set('Inputs', 'D17', bw);
     if (age0 > 0) eng2.set('Inputs', 'D12', age0 + day / 30.4);
     if (intake !== undefined) eng2.set('Inputs', 'AA29', intake);
-    return { me: G('Reports', 'D16'), mp: G('Reports', 'D17'), pred: G('Reports', 'I17'), cost: numOr(G('Reports', 'I18')), mn: numOr(G('Inputs', 'AC27')), dmi: G('Reports', 'I16') };
+    return { me: G('Reports', 'D16'), mp: G('Reports', 'D17'), pred: G('Reports', 'I17'), cost: numOr(G('Reports', 'I18')), mn: numOr(G('Inputs', 'AC27')), dmi: G('Reports', 'I16'), ch4: numOr(G('Reports', 'I37')) };
   };
   // consumo previsto no peso médio (o mesmo da tela) serve de referência para a escala do consumo
   const ref = evalAt((pi + pf) / 2, 0, state.intake);
   const fator = ref.pred > 0 ? state.intake / ref.pred : 1;
-  let bw = pi, day = 0, tMS = 0, tMN = 0, tCost = 0;
+  let bw = pi, day = 0, tMS = 0, tMN = 0, tCost = 0, tCH4 = 0;
   const rows = [];
   let adaptDays = 0;
   if (state.adapt?.naProj && !state.adaptBack) {
@@ -15590,7 +15636,7 @@ function simulateFeedlot() {
           const gmd = Math.min(G('Reports', 'D16'), G('Reports', 'D17'));
           const d = Math.min(left, 7);
           rows.push({ day, bw, gmd, dmi: G('Reports', 'I16'), cost: numOr(G('Reports', 'I18')), lim: `adapt. ${st.k}` });
-          tMS += G('Reports', 'I16') * d; tMN += numOr(G('Inputs', 'AC27')) * d; tCost += numOr(G('Reports', 'I18')) * d;
+          tMS += G('Reports', 'I16') * d; tMN += numOr(G('Inputs', 'AC27')) * d; tCost += numOr(G('Reports', 'I18')) * d; if (!imp) tCH4 += numOr(G('Reports', 'I37')) * G('Reports', 'I16') * d;
           bw += Math.max(0, gmd) * d; day += d; left -= d; adaptDays += d;
         }
       }
@@ -15604,11 +15650,11 @@ function simulateFeedlot() {
     if (!(gmd > 0.01)) return { ok: false, message: `Com ${fmt(bw, 0)} ${imp ? 'lb' : 'kg'} a dieta não permite ganho de peso: confira a dieta e o consumo.` };
     const d = Math.min(step, (pf - bw) / gmd);
     rows.push({ day, bw, gmd, dmi: r.dmi, cost: r.cost, lim: r.me <= r.mp ? 'EM' : 'PM' });
-    tMS += r.dmi * d; tMN += r.mn * d; tCost += r.cost * d;
+    tMS += r.dmi * d; tMN += r.mn * d; tCost += r.cost * d; if (!imp) tCH4 += r.ch4 * r.dmi * d;
     bw += gmd * d; day += d;
   }
   rows.push({ day, bw: pf, end: true });
-  return { ok: day < 730, message: day >= 730 ? 'O ganho é baixo demais: mais de 2 anos para chegar ao peso final.' : '', imp, pi, pf, days: day, tMS, tMN, tCost, rows, gmdMed: (pf - pi) / day, cmsMed: tMS / day, mode, adaptDays };
+  return { ok: day < 730, message: day >= 730 ? 'O ganho é baixo demais: mais de 2 anos para chegar ao peso final.' : '', imp, pi, pf, days: day, tMS, tMN, tCost, tCH4, rows, gmdMed: (pf - pi) / day, cmsMed: tMS / day, mode, adaptDays };
 }
 function projSummary(r) {
   const e = econData();
@@ -15619,7 +15665,22 @@ function projSummary(r) {
   const total = r.tCost + outros;
   const preco = numOr(+ec.arroba);
   const n = +state.mix?.animais > 0 ? Math.round(+state.mix.animais) : 0;
-  return { arr, outros, total, perArr: arr > 0 && total > 0 ? total / arr : null, res: arr > 0 && preco > 0 ? arr * preco - total : null, n, e };
+  const arrIni = !r.imp && rcI > 0 ? r.pi * rcI / 15 : null, arrFin = !r.imp && rcF > 0 ? r.pf * rcF / 15 : null;
+  const compra = +ec.compraCab > 0 ? +ec.compraCab : (+ec.compra > 0 && !r.imp ? (r.pi / 30) * +ec.compra : 0);
+  const juros = compra * numOr(+ec.juros) / 100 * r.days / 30;
+  const totalAnimal = compra > 0 ? compra + total + juros : null;
+  const receita = arrFin && preco > 0 ? arrFin * preco : null;
+  const lucro = receita !== null && totalAnimal !== null ? receita - totalAnimal : null;
+  const ganho = r.pf - r.pi;
+  return { arr, outros, total, perArr: arr > 0 && total > 0 ? total / arr : null, res: arr > 0 && preco > 0 ? arr * preco - total : null, n, e,
+    arrIni, arrFin, compra, juros, totalAnimal, receita, lucro, preco,
+    peVenda: totalAnimal && arrFin ? totalAnimal / arrFin : null, // preço de venda da @ que zera o resultado
+    peArr: preco > 0 && total > 0 ? (total + juros) / preco : null, // @ que pagam o confinamento
+    peCompra: receita !== null && !r.imp ? (receita - total) / (1 + numOr(+ec.juros) / 100 * r.days / 30) / (r.pi / 30) : null, // R$/@ máximo na compra
+    rent: lucro !== null && totalAnimal > 0 ? lucro / totalAnimal * 100 : null,
+    rentMes: lucro !== null && totalAnimal > 0 ? (Math.pow(1 + lucro / totalAnimal, 30 / r.days) - 1) * 100 : null,
+    ea: r.tMS > 0 ? ganho / r.tMS : null, ca: ganho > 0 ? r.tMS / ganho : null, eb: arr > 0 ? r.tMS / arr : null,
+    ch4: r.tCH4 > 0 ? r.tCH4 / 1000 : null, ch4Arr: r.tCH4 > 0 && arr > 0 ? r.tCH4 / 1000 / arr : null };
 }
 function renderProj() {
   const root = $('#proj'); if (!root) return;
@@ -15643,7 +15704,7 @@ function runProj() {
   const st = $('#proj-status'), out = $('#proj-out'); out.innerHTML = '';
   if (!r.ok) { st.className = 'note bad'; st.textContent = r.message; return; }
   st.className = 'note ok'; st.textContent = `Simulado em ${r.rows.length - 1} etapas semanais.`;
-  out.append(...projView(r));
+  out.append(...projView(r).filter(Boolean));
 }
 function projView(r) {
   const m = r.imp ? 'lb' : 'kg', S = projSummary(r);
@@ -15661,13 +15722,33 @@ function projView(r) {
     S.perArr ? kv('Custo da @ produzida', fmt(S.perArr, 2), 'R$/@') : null,
     S.res !== null ? kv('Resultado sobre as @ produzidas', fmt(S.res, 2), 'R$/animal') : null,
   ];
-  const lot = S.n ? h('p', { class: 'note' }, `Lote de ${S.n} animais: ${t(r.tMS * S.n)} de MS e ${t(r.tMN * S.n)} de matéria natural no período` + (r.tCost > 0 ? `; custo total de R$ ${fmt(S.total * S.n, 0)}` : '') + (S.res !== null ? `; resultado de R$ ${fmt(S.res * S.n, 0)}` : '') + '.') : null;
+  const eco = [
+    S.compra > 0 ? kv('Compra do animal', fmt(S.compra, 2), `R$/cabeça (${fmt(S.arrIni ?? 0, 2)} @ carcaça na entrada)`) : null,
+    S.juros > 0 ? kv('Juros sobre o animal', fmt(S.juros, 2), 'R$/cabeça') : null,
+    S.totalAnimal ? kv('Custo total com o animal', fmt(S.totalAnimal, 2), 'R$/cabeça') : null,
+    S.arrFin ? kv('Carcaça na saída', fmt(S.arrFin, 2), '@/cabeça') : null,
+    S.receita !== null ? kv('Receita na venda', fmt(S.receita, 2), 'R$/cabeça') : null,
+    S.lucro !== null ? kv('Resultado (lucro)', fmt(S.lucro, 2), 'R$/cabeça') : null,
+    S.rent !== null ? kv('Rentabilidade', fmt(S.rent, 2), `% no período (${fmt(S.rentMes, 2)}% ao mês)`) : null,
+    S.peVenda ? kv('Ponto de equilíbrio: preço de venda', fmt(S.peVenda, 2), 'R$/@') : null,
+    S.peArr ? kv('Ponto de equilíbrio do confinamento', fmt(S.peArr, 2), `@ para pagar o confinamento (produz ${fmt(S.arr, 2)})`) : null,
+    S.peCompra !== null ? kv('Preço máximo de compra', fmt(S.peCompra, 2), 'R$/@ (PV ÷ 30) com resultado zero') : null,
+  ];
+  const effs = [
+    S.ea ? kv('Eficiência alimentar do período', fmt(S.ea, 3), `${m} ganho/${m} MS`) : null,
+    S.ca ? kv('Conversão alimentar do período', fmt(S.ca, 2), `${m} MS/${m} ganho`) : null,
+    S.eb ? kv('Eficiência biológica do período', fmt(S.eb, 1), `${m} MS/@ produzida`) : null,
+    S.ch4 ? kv('Metano no período', fmt(S.ch4, 1), `kg CH₄/animal (${fmt(S.ch4Arr, 2)} kg/@)`) : null,
+  ];
+  const lot = S.n ? h('p', { class: 'note' }, `Lote de ${S.n} animais: ${t(r.tMS * S.n)} de MS e ${t(r.tMN * S.n)} de matéria natural no período` + (r.tCost > 0 ? `; custo do confinamento de R$ ${fmt(S.total * S.n, 0)}` : '') + (S.lucro !== null ? `; resultado de R$ ${fmt(S.lucro * S.n, 0)}` : S.res !== null ? `; resultado sobre as @ produzidas de R$ ${fmt(S.res * S.n, 0)}` : '') + '.') : null;
   const show = r.rows.filter((x, i) => i % 2 === 0 || x.end || String(x.lim).startsWith('adapt'));
   const tbl = h('div', { class: 'scroll' }, h('table', { class: 'mix proj' },
     h('thead', {}, h('tr', {}, h('th', {}, 'Dia'), h('th', {}, `Peso (${m})`), h('th', {}, `GMD (${m}/d)`), h('th', {}, `CMS (${m}/d)`), h('th', {}, 'Custo (R$/d)'), h('th', {}, 'Limitante / etapa'))),
     h('tbody', {}, show.map((x) => h('tr', {}, h('td', {}, fmt(x.day, 0)), h('td', {}, fmt(x.bw, 0)),
       h('td', {}, x.end ? 'fim' : fmt(x.gmd, 2)), h('td', {}, x.end ? '' : fmt(x.dmi, 2)), h('td', {}, x.end ? '' : fmt(x.cost, 2)), h('td', { class: String(x.lim).startsWith('adapt') ? '' : 'lim-note' }, x.end ? '' : x.lim))))));
-  return [h('div', { class: 'kvs' }, items), lot, h('h3', {}, 'Evolução (a cada 2 semanas)'), tbl,
+  const econH = eco.some(Boolean) ? [h('h3', {}, 'Resultado econômico (por cabeça)'), h('div', { class: 'kvs' }, eco)]
+    : [h('p', { class: 'note small' }, 'Informe preço de venda e compra do animal no quadro de custos para ver resultado, rentabilidade e pontos de equilíbrio.')];
+  return [h('div', { class: 'kvs' }, items), ...econH, h('h3', {}, 'Eficiência do período'), h('div', { class: 'kvs' }, effs), lot, h('h3', {}, 'Evolução (a cada 2 semanas)'), tbl,
     h('p', { class: 'note small' }, `GMD da tela (no peso médio): ${fmt(Math.min(numOr(get('Reports', 'D16')), numOr(get('Reports', 'D17'))), 2)} ${m}/d. ${r.adaptDays ? `Inclui ${fmt(r.adaptDays, 0)} dias de adaptação com as dietas da escada.` : 'A simulação não inclui dias de adaptação (marque a opção no painel de adaptação para incluir).'}` + (S.arr ? ' @ produzidas = (PF × RC saída − PI × RC entrada) ÷ 15.' : ''))];
 }
 
@@ -15798,6 +15879,201 @@ function renderAdaptBanner() {
   b.innerHTML = '';
   b.hidden = !state.adaptBack;
   if (state.adaptBack) b.append(h('span', {}, 'A tela mostra uma dieta de adaptação. A dieta final está guardada.'), h('button', { onclick: restoreFinal }, 'Voltar à dieta final'));
+}
+
+// ------------------------------------------------------------------ indicadores de uma dieta em outro motor (comparação, sensibilidade)
+function withDiet(diet, intake, fn) {
+  const d0 = state.diet, i0 = state.intake;
+  state.diet = diet; state.intake = intake;
+  try { apply(engAux); } finally { state.diet = d0; state.intake = i0; }
+  return fn((sh, a1) => engAux.get(sh, a1));
+}
+function metricsFrom(get2, extra = {}) {
+  const N = (sh, a1) => numOr(get2(sh, a1), NaN);
+  const imp = +state.inputs.D5 === 2;
+  const me = N('Reports', 'D16'), mp = N('Reports', 'D17'), gmd = Math.min(me, mp);
+  const dmi = N('Reports', 'I16'), cost = numOr(N('Reports', 'I18')), mn = N('Inputs', 'AC27');
+  const e = state.econ || {}, outros = numOr(+e.outros);
+  const pi = numOr(+state.inputs.D16), pf = numOr(+state.inputs.D17), rcI = numOr(+e.rcIni) / 100, rcF = numOr(+e.rcFin) / 100;
+  const rg = !imp && pf > pi && rcI > 0 && rcF > 0 ? (pf * rcF - pi * rcI) / (pf - pi) : null;
+  const arrDia = rg && gmd > 0 ? gmd * rg / 15 : null;
+  const ch4 = !imp ? N('Reports', 'I37') * dmi : null;
+  return { gmd, me, mp, dmi, pred: N('Reports', 'I17'), mn, cost, ndt: N('Reports', 'I20'), pb: N('Reports', 'D23'), elg: N('Reports', 'I23'), fdn: N('Reports', 'D30'),
+    fdnfe: N('Reports', 'D32'), amido: N('Reports', 'D29'), ee: N('Reports', 'D24'), ph: N('Reports', 'D33'),
+    tMN: mn > 0 && cost > 0 ? cost / mn * 1000 : null, kgGain: gmd > 0 && cost > 0 ? (cost + outros) / gmd : null,
+    perArr: arrDia && cost > 0 ? (cost + outros) / arrDia : null, ea: dmi > 0 && gmd > 0 ? gmd / dmi : null, ca: gmd > 0 ? dmi / gmd : null,
+    eb: arrDia ? dmi / arrDia : null, ch4Arr: ch4 && arrDia ? ch4 / arrDia / 1000 : null, dias: gmd > 0 && pf > pi ? (pf - pi) / gmd : null, ...extra };
+}
+
+// ------------------------------------------------------------------ comparação de dietas
+function renderCompare() {
+  const root = $('#cmp'); if (!root) return;
+  root.innerHTML = '';
+  if (!state.compare) state.compare = [];
+  root.append(
+    h('p', { class: 'note' }, 'Guarde a dieta da tela para comparar com outras. Todas são avaliadas com o mesmo animal (entradas atuais) e os mesmos dados de custo. O melhor valor de cada linha fica em verde.'),
+    h('div', { class: 'opt-top' },
+      h('button', { class: 'primary', onclick: () => {
+        if (state.compare.length >= 5) { alert('Limite de 5 dietas guardadas. Remova uma antes.'); return; }
+        const nome = prompt('Nome desta dieta para a comparação:', state.meta.dieta || `Dieta ${state.compare.length + 1}`); if (nome === null) return;
+        state.compare.push({ nome: nome || `Dieta ${state.compare.length + 1}`, diet: JSON.parse(JSON.stringify(state.diet)), intake: state.intake });
+        save(); refreshCompare();
+      } }, 'Guardar a dieta da tela para comparar')),
+    h('div', { id: 'cmp-out' }));
+  refreshCompare();
+}
+function refreshCompare() {
+  const out = $('#cmp-out'); if (!out) return;
+  const card = $('#cmp-card'); if (card && !card.open) { refreshCompare.stale = true; return; }
+  refreshCompare.stale = false;
+  out.innerHTML = '';
+  const list = state.compare || [];
+  if (!list.length) { out.append(h('p', { class: 'note small' }, 'Nenhuma dieta guardada ainda.')); return; }
+  const cols = [{ nome: 'Tela (atual)', cur: true, m: metricsFrom(get) }, ...list.map((c, i) => ({ ...c, i, m: withDiet(c.diet, c.intake, (g) => metricsFrom(g)) }))];
+  const u = +state.inputs.D5 === 2 ? 'lb' : 'kg';
+  // [rótulo, chave, casas, melhor: 'max' | 'min' | null]
+  const R = [
+    ['sec', 'Desempenho'], [`GMD previsto, ${u}/d`, 'gmd', 2, 'max'], [`CMS, ${u} MS/d`, 'dmi', 2], [`CMS previsto, ${u}/d`, 'pred', 2], ['Dias para o peso final (GMD constante)', 'dias', 0, 'min'],
+    ['sec', 'Dieta'], ['NDT, % MS', 'ndt', 1], ['PB, % MS', 'pb', 1], ['ELg, Mcal/kg', 'elg', 2], ['FDN, % MS', 'fdn', 1], ['FDNfe, % MS', 'fdnfe', 1], ['Amido, % MS', 'amido', 1], ['EE, % MS', 'ee', 1], ['pH ruminal', 'ph', 2],
+    ['sec', 'Custos'], ['Custo alimentar, R$/animal/dia', 'cost', 2, 'min'], ['Custo da dieta, R$/t MN', 'tMN', 0, 'min'], [`Custo por ${u} de ganho, R$`, 'kgGain', 2, 'min'], ['Custo da @ produzida, R$', 'perArr', 2, 'min'],
+    ['sec', 'Eficiência'], [`Eficiência alimentar, ${u}/${u}`, 'ea', 3, 'max'], [`Conversão alimentar, ${u} MS/${u}`, 'ca', 2, 'min'], [`Eficiência biológica, ${u} MS/@`, 'eb', 1, 'min'], ['Metano, kg CH₄/@', 'ch4Arr', 2, 'min'],
+  ];
+  const body = R.map(([lab, k, d, best]) => {
+    if (lab === 'sec') return h('tr', { class: 'sec' }, h('td', { colspan: cols.length + 1 }, k));
+    const vals = cols.map((c) => c.m[k]);
+    const ok = vals.filter((v) => typeof v === 'number' && Number.isFinite(v));
+    const b = best && ok.length > 1 ? (best === 'max' ? Math.max(...ok) : Math.min(...ok)) : null;
+    if (ok.length === 0) return null;
+    return h('tr', {}, h('td', {}, lab), vals.map((v) => h('td', { class: b !== null && v === b ? 'best' : '' }, typeof v === 'number' && Number.isFinite(v) ? fmt(v, d) : '—')));
+  });
+  const comp = h('tr', { class: 'sec' }, h('td', { colspan: cols.length + 1 }, 'Composição, % MS'));
+  const names = new Map(); cols.forEach((c) => (c.cur ? state.diet : c.diet).forEach((f) => names.set(f.id, f.name)));
+  const compRows = [...names].map(([id, nm]) => h('tr', {}, h('td', {}, `${id} · ${nm}`), cols.map((c) => { const f = (c.cur ? state.diet : c.diet).find((x) => x.id === id); return h('td', {}, f && +f.pct ? fmt(+f.pct, 2) : '—'); })));
+  const acts = h('tr', { class: 'acts' }, h('td', {}), cols.map((c) => h('td', {}, c.cur ? '' : h('span', {},
+    h('button', { onclick: () => { if (!confirm(`Trocar a dieta da tela por "${c.nome}"?`)) return; state.diet = JSON.parse(JSON.stringify(c.diet)); state.intake = c.intake; $('#intake').value = state.intake; optResult = null; renderDiet(); update(); } }, 'Abrir'), ' ',
+    h('button', { onclick: () => { state.compare.splice(c.i, 1); save(); refreshCompare(); } }, 'Remover')))));
+  out.append(h('div', { class: 'scroll' }, h('table', { class: 'mix adapt cmp' },
+    h('thead', {}, h('tr', {}, h('th', {}, ''), cols.map((c) => h('th', {}, c.nome)))), h('tbody', {}, body, comp, compRows, acts))));
+}
+
+// ------------------------------------------------------------------ sensibilidade
+const SVGNS = 'http://www.w3.org/2000/svg';
+const sv = (tag, attrs = {}, ...kids) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); kids.flat().forEach((c) => c != null && e.append(typeof c === 'string' ? document.createTextNode(c) : c)); return e; };
+function lineChart({ title, unit, xs, ys, xLabel, cur, d = 2, xd = 0 }) {
+  const W = 300, H = 180, L = 46, R = 10, T = 12, B = 34;
+  const pts = xs.map((x, i) => [x, ys[i]]).filter(([, y]) => typeof y === 'number' && Number.isFinite(y));
+  const box = h('div', { class: 'sens-chart' }, h('div', { class: 'sens-t' }, title, ' ', h('em', {}, unit)));
+  if (pts.length < 2) { box.append(h('p', { class: 'note small' }, 'Sem dados suficientes.')); return box; }
+  let y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
+  if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; } const pad = (y1 - y0) * 0.1; y0 -= pad; y1 += pad;
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sens-svg', role: 'img', 'aria-label': title });
+  for (let k = 0; k <= 3; k++) { const yv = y0 + (y1 - y0) * k / 3; svg.append(sv('line', { x1: L, x2: W - R, y1: Y(yv), y2: Y(yv), class: 'grid' }), sv('text', { x: L - 6, y: Y(yv) + 3, class: 'ax', 'text-anchor': 'end' }, fmt(yv, d))); }
+  xs.forEach((x, i) => { if (xs.length <= 9 || i % 2 === 0) svg.append(sv('text', { x: X(x), y: H - B + 14, class: 'ax', 'text-anchor': 'middle' }, fmt(x, xd))); });
+  svg.append(sv('text', { x: (L + W - R) / 2, y: H - 4, class: 'ax', 'text-anchor': 'middle' }, xLabel));
+  svg.append(sv('polyline', { points: pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' '), class: 'ln' }));
+  const tip = sv('text', { class: 'tip', 'text-anchor': 'middle', visibility: 'hidden' });
+  pts.forEach(([x, y]) => {
+    const isCur = cur !== undefined && Math.abs(x - cur) < 1e-9;
+    svg.append(sv('circle', { cx: X(x), cy: Y(y), r: isCur ? 5 : 3.5, class: isCur ? 'pt cur' : 'pt' }));
+    const hit = sv('circle', { cx: X(x), cy: Y(y), r: 12, class: 'hit' }, sv('title', {}, `${xLabel}: ${fmt(x, xd)} → ${fmt(y, d)} ${unit}`));
+    hit.addEventListener('mouseenter', () => { tip.textContent = `${fmt(y, d)}`; tip.setAttribute('x', X(x)); tip.setAttribute('y', Math.max(10, Y(y) - 9)); tip.setAttribute('visibility', 'visible'); });
+    hit.addEventListener('mouseleave', () => tip.setAttribute('visibility', 'hidden'));
+    svg.append(hit);
+  });
+  svg.append(tip);
+  box.append(svg);
+  return box;
+}
+function renderSens() {
+  const root = $('#sens'); if (!root) return;
+  root.innerHTML = '';
+  if (!state.sens) state.sens = { v: 'cms', feed: 0 };
+  const feedSel = h('select', { onchange: (e) => { state.sens.feed = +e.target.value; save(); } }, state.diet.map((f, i) => h('option', { value: i, selected: state.sens.feed === i }, `${f.id} · ${f.name}`)));
+  const varSel = h('select', { onchange: (e) => { state.sens.v = e.target.value; feedWrap.hidden = e.target.value !== 'preco'; save(); } },
+    h('option', { value: 'cms', selected: state.sens.v === 'cms' }, 'Consumo de MS (% do atual)'),
+    h('option', { value: 'vol', selected: state.sens.v === 'vol' }, 'Volumoso na dieta (% MS)'),
+    h('option', { value: 'preco', selected: state.sens.v === 'preco' }, 'Preço de um alimento (% do atual)'));
+  const feedWrap = h('label', { hidden: state.sens.v !== 'preco' }, 'Alimento ', feedSel);
+  root.append(
+    h('p', { class: 'note' }, 'Mostra como o GMD, o custo da arroba produzida e a eficiência biológica respondem quando uma variável muda e o resto da dieta fica igual. O ponto maior é a situação atual.'),
+    h('div', { class: 'opt-top' }, h('label', {}, 'Variar ', varSel), feedWrap, h('button', { class: 'primary', onclick: runSens }, 'Calcular')),
+    h('div', { id: 'sens-out' }));
+}
+function runSens() {
+  const out = $('#sens-out'); out.innerHTML = '';
+  const v = state.sens.v, diet = state.diet, I = numOr(state.intake);
+  let xs, mk, xLabel, cur, xd = 0;
+  if (v === 'cms') { xs = [80, 85, 90, 95, 100, 105, 110, 115, 120]; cur = 100; xLabel = 'CMS, % do atual'; mk = (x) => [diet, I * x / 100]; }
+  else if (v === 'vol') {
+    if (!diet.some(isForage)) { out.append(h('p', { class: 'note bad' }, 'A dieta não tem volumoso (alimentos com 50% ou mais de volumoso).')); return; }
+    const Fc = diet.reduce((a, f) => a + (isForage(f) ? +f.pct || 0 : 0), 0);
+    xs = [5, 10, 15, 20, 25, 30, 35, 40, 50, 60]; if (!xs.some((x) => Math.abs(x - Fc) < 0.05)) xs.push(Math.round(Fc * 10) / 10); xs.sort((a, b) => a - b);
+    cur = xs.find((x) => Math.abs(x - Fc) < 0.05); xLabel = 'Volumoso, % MS'; xd = 0;
+    mk = (x) => { const p = stagePcts(diet, x); return [diet.map((f, i) => ({ ...f, pct: p[i] })), I]; };
+  } else {
+    const fi = Math.min(state.sens.feed || 0, diet.length - 1), p0 = numOr(diet[fi]?.comp?.[0]);
+    if (!(p0 > 0)) { out.append(h('p', { class: 'note bad' }, 'Informe o preço desse alimento (R$/t MN) na tabela da dieta.')); return; }
+    xs = [70, 80, 90, 100, 110, 120, 130]; cur = 100; xLabel = `Preço de ${diet[fi].name}, % do atual`;
+    mk = (x) => [diet.map((f, i) => (i === fi ? { ...f, comp: f.comp.map((c, j) => (j === 0 ? p0 * x / 100 : c)) } : f)), I];
+  }
+  const M = xs.map((x) => { const [d2, i2] = mk(x); return withDiet(d2, i2, (g) => metricsFrom(g)); });
+  const u = +state.inputs.D5 === 2 ? 'lb' : 'kg';
+  const charts = [
+    lineChart({ title: 'GMD previsto', unit: `${u}/d`, xs, ys: M.map((m) => m.gmd), xLabel, cur, d: 2, xd }),
+    lineChart({ title: 'Custo da @ produzida', unit: 'R$/@', xs, ys: M.map((m) => m.perArr), xLabel, cur, d: 0, xd }),
+    lineChart({ title: 'Eficiência biológica', unit: `${u} MS/@`, xs, ys: M.map((m) => m.eb), xLabel, cur, d: 0, xd }),
+  ];
+  const tbl = h('details', { class: 'sens-data' }, h('summary', {}, 'Ver os dados em tabela'), h('div', { class: 'scroll' }, h('table', { class: 'mix' },
+    h('thead', {}, h('tr', {}, h('th', {}, xLabel), h('th', {}, `GMD, ${u}/d`), h('th', {}, `CMS, ${u}/d`), h('th', {}, 'R$/animal/dia'), h('th', {}, 'R$/@ produzida'), h('th', {}, `EB, ${u} MS/@`), h('th', {}, 'FDNfe, % MS'))),
+    h('tbody', {}, xs.map((x, i) => h('tr', { class: x === cur ? 'tot' : '' }, h('td', {}, fmt(x, xd)), h('td', {}, fmt(M[i].gmd, 2)), h('td', {}, fmt(M[i].dmi, 2)), h('td', {}, fmt(M[i].cost, 2)), h('td', {}, fmt(M[i].perArr, 2)), h('td', {}, fmt(M[i].eb, 1)), h('td', {}, fmt(M[i].fdnfe, 1))))))));
+  const best = M.reduce((b, m, i) => (m.perArr && (b < 0 || m.perArr < M[b].perArr) ? i : b), -1);
+  out.append(...[h('div', { class: 'sens-grid' }, charts),
+    best >= 0 ? h('p', { class: 'note' }, `Menor custo da @ produzida nesta faixa: R$ ${fmt(M[best].perArr, 2)}, em ${xLabel} = ${fmt(xs[best], xd)}` + (v === 'vol' ? ` (FDNfe ${fmt(M[best].fdnfe, 1)}%: confira os alertas antes de adotar).` : '.')) : null,
+    v === 'preco' ? h('p', { class: 'note small' }, 'O preço não muda o desempenho: só o custo. Para ver a troca de alimentos quando o preço muda, use o otimizador.') : null,
+    tbl].filter(Boolean));
+}
+
+// ------------------------------------------------------------------ cenários guardados no aparelho
+const SCEN_KEY = 'bcnrm-web:cenarios';
+const scenList = () => { try { return JSON.parse(localStorage.getItem(SCEN_KEY)) || []; } catch (_) { return []; } };
+const scenSave = (l) => { try { localStorage.setItem(SCEN_KEY, JSON.stringify(l)); return true; } catch (_) { alert('Não foi possível guardar: o espaço do navegador acabou. Exclua cenários antigos ou salve em arquivo.'); return false; } };
+function scenSnapshot() {
+  const used = new Set(state.diet.map((f) => f.id));
+  return { ...JSON.parse(JSON.stringify(state)), userLib: USER_LIB.filter((f) => used.has(f.id)) };
+}
+function openScenarios() {
+  let dlg = $('#scen-dialog');
+  if (!dlg) { dlg = h('dialog', { id: 'scen-dialog' }); document.body.append(dlg); }
+  const draw = (filtro = '') => {
+    const list = scenList();
+    const nomeIni = [state.meta.fazenda, state.meta.dieta].filter(Boolean).join(' - ') || 'Cenário ' + (list.length + 1);
+    const nome = h('input', { value: nomeIni, placeholder: 'Nome do cenário' });
+    const f = filtro.toLowerCase();
+    const rows = list.map((c, i) => ({ c, i })).filter(({ c }) => !f || c.nome.toLowerCase().includes(f)).sort((a, b) => (b.c.data || '').localeCompare(a.c.data || ''));
+    dlg.innerHTML = '';
+    dlg.append(h('div', { class: 'scen-box' },
+      h('h2', {}, 'Meus cenários'),
+      h('p', { class: 'note small' }, 'Ficam guardados neste navegador, neste aparelho. Para levar para outro aparelho ou fazer cópia de segurança, use "Baixar" ou o botão Salvar.'),
+      h('div', { class: 'scen-row' }, nome, h('button', { class: 'primary', onclick: () => {
+        const n = nome.value.trim() || nomeIni, l = scenList(), j = l.findIndex((x) => x.nome === n);
+        if (j >= 0 && !confirm(`Já existe "${n}". Substituir?`)) return;
+        const item = { nome: n, data: new Date().toISOString(), st: scenSnapshot() };
+        if (j >= 0) l[j] = item; else l.push(item);
+        if (scenSave(l)) draw(filtro);
+      } }, 'Guardar o atual')),
+      list.length > 6 ? h('input', { class: 'scen-search', placeholder: 'Buscar por nome…', value: filtro, oninput: (e) => { const v = e.target.value; draw(v); const s2 = dlg.querySelector('.scen-search'); s2.focus(); s2.setSelectionRange(v.length, v.length); } }) : null,
+      rows.length ? h('table', { class: 'scen' }, h('tbody', {}, rows.map(({ c, i }) => h('tr', {},
+        h('td', {}, c.nome), h('td', { class: 'd' }, new Date(c.data).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })),
+        h('td', { class: 'a' },
+          h('button', { onclick: () => { const d = JSON.parse(JSON.stringify(c.st)); if (d.userLib) mergeUserLib(d.userLib); delete d.userLib; load(d); $('#intake').value = state.intake; dlg.close(); } }, 'Abrir'), ' ',
+          h('button', { onclick: () => { const blob = new Blob([JSON.stringify(c.st, null, 1)], { type: 'application/json' }); h('a', { href: URL.createObjectURL(blob), download: `BCNRM - ${c.nome.replace(/[\\/:*?"<>|]+/g, '-')}.json` }).click(); } }, 'Baixar'), ' ',
+          h('button', { onclick: () => { if (!confirm(`Excluir "${c.nome}" deste aparelho?`)) return; const l = scenList(); l.splice(i, 1); scenSave(l); draw(filtro); } }, 'Excluir')))))) : h('p', { class: 'note' }, list.length ? 'Nenhum cenário com esse nome.' : 'Nenhum cenário guardado ainda.'),
+      h('div', { class: 'pdf-btns' }, h('button', { onclick: () => dlg.close() }, 'Fechar'))));
+  };
+  draw();
+  dlg.showModal();
 }
 
 // ------------------------------------------------------------------ alertas nutricionais
@@ -16422,14 +16698,18 @@ function savePDF(mode = 'tech') {
 const isImp = () => +state.inputs.D5 === 2;
 function mixData() {
   const R = (a1) => get('Reports', a1);
-  const all = state.diet.map((f, i) => ({ id: f.id, name: f.name, mn: numOr(R('G' + (40 + i))), ms: numOr(R('I' + (40 + i))), forage: numOr(f.comp?.[1]) >= 50 }))
-    .filter((f) => f.mn > 0);
+  const msHoje = state.mix.msHoje || {}, aj = 1 + numOr(+state.mix.ajuste) / 100;
+  const all = state.diet.map((f, i) => {
+    const ms = numOr(R('I' + (40 + i))) * aj, msF = numOr(f.comp?.[2]), hoje = +msHoje[f.id] > 0 ? +msHoje[f.id] : null;
+    const mn = hoje ? ms / (hoje / 100) : numOr(R('G' + (40 + i))) * aj;
+    return { id: f.id, name: f.name, mn, ms, msPct: hoje || msF, hoje, forage: numOr(f.comp?.[1]) >= 50, f, pctMS: +f.pct || 0 };
+  }).filter((f) => f.mn > 0);
   const conc = state.mix.modo === 'conc';
   const rows = conc ? all.filter((f) => !f.forage) : all;
   const out = conc ? all.filter((f) => f.forage) : [];
   const totMN = rows.reduce((a, f) => a + f.mn, 0), totMS = rows.reduce((a, f) => a + f.ms, 0);
   const lote = +state.mix.lote > 0 ? +state.mix.lote : 1000, n = +state.mix.animais > 0 ? Math.round(+state.mix.animais) : 0;
-  return { rows, out, totMN, totMS, lote, n, conc, unit: isImp() ? 'lb' : 'kg' };
+  return { rows, out, totMN, totMS, lote, n, conc, unit: isImp() ? 'lb' : 'kg', aj, anyHoje: all.some((f) => f.hoje) };
 }
 function mixTable(d) {
   const u = d.unit;
@@ -16451,7 +16731,36 @@ function mixNotes(d) {
   if (d.n && d.totMN > 0) { const tot = d.totMN * d.n; notes.push(`Lote de ${d.n} animais: ${fmt(tot, 0)} ${u} de ${d.conc ? 'concentrado' : 'dieta'} por dia, ou ${fmt(tot / d.lote, 1)} batida(s) de ${fmt(d.lote, 0)} ${u}.`); }
   if (d.conc && d.out.length) notes.push('Volumoso fornecido à parte: ' + d.out.map((f) => `${f.name} ${fmt(f.mn, 2)} ${u} MN/animal/dia` + (d.n ? ` (${fmt(f.mn * d.n, 0)} ${u}/dia no lote)` : '')).join('; ') + '.');
   if (d.conc && !d.out.length) notes.push('Nenhum alimento com 50% ou mais de volumoso na dieta: a mistura é a dieta inteira.');
+  if (d.anyHoje) notes.push('Matéria natural recalculada com a MS medida hoje: ' + d.rows.concat(d.out).filter((f) => f.hoje).map((f) => `${f.name} ${fmt(f.hoje, 1)}% MS`).join('; ') + '. A dieta em MS não muda.');
+  if (Math.abs(d.aj - 1) > 1e-9) notes.push(`Fornecimento ajustado em ${d.aj > 1 ? '+' : ''}${fmt((d.aj - 1) * 100, 1)}% pela leitura de cocho.`);
   return notes;
+}
+// ordem sugerida de carregamento (vagão ou misturador de concentrado)
+const isLiquid = (f) => /mela[cç]o|glicerin|l[ií]quid|vinha[cç]a|[oó]leo|molasses/i.test(f.name);
+function loadOrder(d, curto = false) {
+  const rows = d.rows.slice().sort((a, b) => b.mn - a.mn);
+  const liq = rows.filter((f) => isLiquid(f.f));
+  const micro = rows.filter((f) => !isLiquid(f.f) && !f.forage && (isMineral(f.f) || isUrea(f.f) || f.mn / d.totMN < 0.02));
+  const forSeco = rows.filter((f) => f.forage && f.msPct >= 80), forUmido = rows.filter((f) => f.forage && f.msPct < 80);
+  const conc = rows.filter((f) => !f.forage && !liq.includes(f) && !micro.includes(f));
+  const nm = (a) => a.map((f) => f.name).join(', ');
+  const steps = [];
+  if (d.conc || !(forSeco.length + forUmido.length)) {
+    if (conc.length) steps.push(`Metade de ${conc[0].name}`);
+    if (micro.length) steps.push(curto ? `pré-mistura de ${nm(micro)}` : `Pré-mistura dos microingredientes (${nm(micro)}), feita antes com uma parte do farelo ou do milho`);
+    if (conc.length > 1) steps.push(nm(conc.slice(1)));
+    if (conc.length) steps.push(`Restante de ${conc[0].name}`);
+    if (liq.length) steps.push(`${nm(liq)} (líquidos por último)`);
+    steps.push(curto ? 'misturar 3–5 min' : 'Misturar 3 a 5 minutos depois do último ingrediente (ou o tempo do fabricante)');
+  } else {
+    if (forSeco.length) steps.push(`${nm(forSeco)} (volumoso seco)`);
+    if (forUmido.length) steps.push(`${nm(forUmido)} (volumoso úmido)`);
+    if (conc.length) steps.push(`${nm(conc)} (concentrados, do maior para o menor)`);
+    if (micro.length) steps.push(`Pré-mistura dos microingredientes (${nm(micro)})`);
+    if (liq.length) steps.push(`${nm(liq)} (líquidos por último)`);
+    steps.push(curto ? 'misturar 3–5 min' : 'Misturar 3 a 5 minutos depois do último ingrediente, sem passar do tempo do fabricante');
+  }
+  return steps;
 }
 function renderMixControls() {
   const root = $('#mix'); if (!root) return;
@@ -16462,7 +16771,11 @@ function renderMixControls() {
       h('option', { value: 'total', selected: state.mix.modo !== 'conc' }, 'Dieta total (com volumoso)'),
       h('option', { value: 'conc', selected: state.mix.modo === 'conc' }, 'Só o concentrado (volumoso à parte)'))),
     h('label', {}, `Tamanho da batida (${u} MN)`, h('input', { type: 'number', min: 1, step: 'any', value: state.mix.lote ?? 1000, oninput: (e) => { state.mix.lote = +e.target.value || null; refreshMix(); save(); } })),
-    h('label', {}, 'Nº de animais (opcional)', h('input', { type: 'number', min: 0, step: 1, value: state.mix.animais ?? '', placeholder: '—', oninput: (e) => { state.mix.animais = e.target.value === '' ? null : +e.target.value; refreshMix(); save(); } }))),
+    h('label', {}, 'Nº de animais (opcional)', h('input', { type: 'number', min: 0, step: 1, value: state.mix.animais ?? '', placeholder: '—', oninput: (e) => { state.mix.animais = e.target.value === '' ? null : +e.target.value; refreshMix(); save(); } })),
+    h('label', { title: 'Aumenta ou reduz o fornecimento de todos os ingredientes, sem mudar a dieta. Ex.: +5 se o cocho amanheceu vazio, −5 se sobrou muito.' }, 'Ajuste pela leitura de cocho (%)', h('input', { type: 'number', step: 'any', value: state.mix.ajuste ?? '', placeholder: '0', oninput: (e) => { state.mix.ajuste = e.target.value === '' ? null : +e.target.value; refreshMix(); save(); } }))),
+    h('div', { class: 'mix-top ms-hoje' }, h('span', { class: 'lbl' }, 'MS medida hoje (%):'),
+      state.diet.filter((f) => numOr(f.comp?.[2]) < 85 && numOr(f.comp?.[2]) > 0).map((f) => h('label', {}, `${f.name} (tabela ${fmt(f.comp[2], 1)}%)`,
+        h('input', { type: 'number', min: 1, max: 100, step: 'any', value: state.mix.msHoje?.[f.id] ?? '', placeholder: fmt(f.comp[2], 1), oninput: (e) => { state.mix.msHoje = { ...(state.mix.msHoje || {}) }; if (e.target.value === '') delete state.mix.msHoje[f.id]; else state.mix.msHoje[f.id] = +e.target.value; refreshMix(); save(); } })))),
     h('div', { id: 'mix-out' }));
   refreshMix();
 }
@@ -16470,7 +16783,9 @@ function refreshMix() {
   const out = $('#mix-out'); if (!out) return;
   const d = mixData();
   out.innerHTML = '';
-  out.append(h('div', { class: 'scroll' }, mixTable(d)), ...mixNotes(d).map((t) => h('p', { class: 'note' }, t)));
+  out.append(h('div', { class: 'scroll' }, mixTable(d)), ...mixNotes(d).map((t) => h('p', { class: 'note' }, t)),
+    h('h3', {}, 'Ordem sugerida de carregamento'), h('ol', { class: 'load-order' }, loadOrder(d).map((t) => h('li', {}, t))),
+    h('p', { class: 'note small' }, 'Sugestão geral; siga as recomendações do fabricante do vagão ou do misturador.'));
 }
 
 // ------------------------------------------------------------------ relatório de campo
@@ -16512,7 +16827,8 @@ function buildFieldReport() {
     nut.map(([l, v, dd, un]) => h('div', {}, h('span', {}, l), h('b', {}, `${fmt(v, dd)} ${typeof un === 'string' ? un.replace('%DM', '% MS') : ''}`)))));
   // fabricação
   const d = mixData();
-  pf.append(h('h2', {}, `Fabricação: ${d.conc ? 'mistura do concentrado' : 'mistura da dieta total'}`), mixTable(d), ...mixNotes(d).map((t) => h('p', { class: 'pf-note' }, t)));
+  pf.append(h('h2', {}, `Fabricação: ${d.conc ? 'mistura do concentrado' : 'mistura da dieta total'}`), mixTable(d), ...mixNotes(d).map((t) => h('p', { class: 'pf-note' }, t)),
+    h('p', { class: 'pf-note' }, h('b', {}, 'Ordem de carregamento: '), loadOrder(d, true).map((t, i) => `${i + 1}) ${t}`).join('; ') + '.'));
   if (adaptResult && !state.adaptBack) {
     const r = adaptResult;
     const st = r.stages.filter((x) => x.k !== 'final');
@@ -16527,7 +16843,12 @@ function buildFieldReport() {
       box('Dias de confinamento', fmt(r.days, 0), `${fmt(r.pi, 0)} → ${fmt(r.pf, 0)} ${m}`), box('GMD médio', fmt(r.gmdMed, 2), `${m}/dia`),
       box('Consumo no período', fmt(r.tMN, 0), `${m} MN/animal (${fmt(r.tMS, 0)} MS)`),
       S.perArr ? box('Custo da @ produzida', 'R$ ' + fmt(S.perArr, 2), `${fmt(S.arr, 2)} @/animal`) : box('Custo do período', r.tCost > 0 ? 'R$ ' + fmt(S.total, 2) : '—', 'por animal')));
-    if (S.n) pf.append(h('p', { class: 'pf-note' }, `Lote de ${S.n} animais: ${fmt(r.tMN * S.n / 1000, 1)} t de matéria natural no período` + (r.tCost > 0 ? `; custo total R$ ${fmt(S.total * S.n, 0)}` : '') + (S.res !== null ? `; resultado R$ ${fmt(S.res * S.n, 0)}` : '') + '.'));
+    if (S.lucro !== null || S.eb) pf.append(h('div', { class: 'pf-perf', style: 'margin-top:6px' },
+      S.peVenda ? box('Equilíbrio: venda', 'R$ ' + fmt(S.peVenda, 2), 'por @ de carcaça') : box('Conversão alimentar', fmt(S.ca, 2), `${m} MS/${m} ganho`),
+      S.lucro !== null ? box('Resultado', 'R$ ' + fmt(S.lucro, 2), `por cabeça (${fmt(S.rentMes, 2)}% ao mês)`) : box('Eficiência alimentar', fmt(S.ea, 3), `${m} ganho/${m} MS`),
+      S.eb ? box('Eficiência biológica', fmt(S.eb, 0), `${m} MS/@ produzida`) : box('', '', ''),
+      S.peCompra !== null ? box('Compra máxima', 'R$ ' + fmt(S.peCompra, 2), 'por @ (PV ÷ 30)') : box('Conversão alimentar', fmt(S.ca, 2), `${m} MS/${m} ganho`)));
+    if (S.n) pf.append(h('p', { class: 'pf-note' }, `Lote de ${S.n} animais: ${fmt(r.tMN * S.n / 1000, 1)} t de matéria natural no período` + (r.tCost > 0 ? `; custo do confinamento R$ ${fmt(S.total * S.n, 0)}` : '') + (S.lucro !== null ? `; resultado R$ ${fmt(S.lucro * S.n, 0)}` : S.res !== null ? `; resultado sobre as @ produzidas R$ ${fmt(S.res * S.n, 0)}` : '') + '.'));
   }
   pf.append(h('div', { class: 'pf-sign' }, h('div', {}, 'Responsável técnico'), h('div', {}, 'Responsável pela fazenda')));
 }
@@ -16546,6 +16867,8 @@ function update() {
     refreshEcon();
     projStale();
     if (update.keepAdapt) update.keepAdapt = false; else adaptStale();
+    refreshCompare();
+    if ($('#sens-out') && $('#sens-out').childElementCount) { $('#sens-out').innerHTML = ''; $('#sens-out').append(h('p', { class: 'note' }, 'Os dados mudaram. Clique em Calcular de novo.')); }
     refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
@@ -16567,6 +16890,9 @@ function load(st) {
   renderProj();
   state.adapt = { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false, ...(st.adapt || {}) }; adaptResult = null;
   renderAdapt(); renderAdaptBanner();
+  state.compare = Array.isArray(st.compare) ? st.compare : []; renderCompare();
+  state.sens = { v: 'cms', feed: 0, ...(st.sens || {}) }; renderSens();
+  const cc = $('#cmp-card'); if (cc && !cc.dataset.wired) { cc.dataset.wired = 1; cc.addEventListener('toggle', () => { if (cc.open && refreshCompare.stale) refreshCompare(); }); }
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
   if (!state.opt.extra) state.opt.extra = {};
   optResult = null; dmrResult = null; tabResult = null;
@@ -16586,6 +16912,7 @@ function init() {
   });
   $('#intake').addEventListener('input', (e) => { state.intake = +e.target.value || 0; update(); });
   $('#btn-reset').addEventListener('click', () => { if (confirm('Voltar ao exemplo original da planilha?')) { load(defaultState()); $('#intake').value = state.intake; } });
+  $('#btn-scen').addEventListener('click', openScenarios);
   $('#btn-export').addEventListener('click', () => {
     const used = new Set(state.diet.map((f) => f.id));
     const blob = new Blob([JSON.stringify({ ...state, userLib: USER_LIB.filter((f) => used.has(f.id)) }, null, 1)], { type: 'application/json' });
