@@ -80,7 +80,7 @@ table.bal thead th, table.min thead th { color: var(--muted); font-weight: 600; 
 tr.units th { font-weight: 400 !important; font-size: 11px !important; }
 td.neg { color: var(--neg); font-weight: 600; }
 td.pos { color: var(--pos); }
-td.warn { color: var(--warn); }
+td.warn { color: var(--warn); } p.note.warn { color: var(--warn); font-weight: 600; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 @media (max-width: 1200px) { .cols { grid-template-columns: 1fr; } }
 .kv { display: grid; grid-template-columns: 1fr auto 110px; gap: 8px; padding: 3px 0; border-bottom: 1px solid #f4f3ee; font-variant-numeric: tabular-nums; }
@@ -108,6 +108,15 @@ dialog::backdrop { background: rgba(20, 30, 22, .35); }
 .fe-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .fe-btns input.feed { flex: 1; min-width: 220px; font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; }
 .fe-btns button, .fe-btns label.btn { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--ink); }
+#laudo-dialog { width: 860px; }
+.laudo-txt { width: 100%; font: 12px/1.4 ui-monospace, Menlo, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+.laudo-review { display: grid; gap: 8px; }
+.laudo-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.laudo-form label { display: grid; gap: 3px; font-size: 13px; } .laudo-form label span { color: var(--muted); font-size: 12px; }
+.laudo-form input, .laudo-form select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.laudo-form label.chk { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; } .laudo-form label.chk input { width: auto; }
+table.laudo input { width: 90px; text-align: right; font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; }
+table.laudo td .note { margin: 0; } td.muted { color: var(--muted); }
 .fe-btns button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
 .opt-card summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 12px; }
@@ -16035,6 +16044,241 @@ function runSens() {
     tbl].filter(Boolean));
 }
 
+// ------------------------------------------------------------------ importar laudo de análise de alimento
+// Lê o texto de um laudo (colado ou de arquivo .txt/.csv), reconhece as análises e completa o resto
+// (cinética, aminoácidos, microminerais, vitaminas) com um alimento-base da biblioteca.
+const nrm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const LAUDO_RULES = [
+  [/equinos|ton leite|^iqs|^eagv|^kps|^tfa\b|^c\d\d|acidos graxos|^fda\b|detergente acido(?!.*pb)|^pidn|insoluvel (em )?d(etergente )?n|^dfdn|^ufdn|digestibilidade|^dig\b|^nh3|amonia|^cnf\b|nao fibros|^umidade|^nel\b|lactacao|^ph\b|^ed\b|digestivel -|^fb\b|fibra bruta|^mo\b|materia organica|^aflatox|^micotox/, null],
+  [/^pida.*%\s*pb|insoluvel (em )?d(etergente )?a(cido)?.*%\s*pb/, 5, 'PIDA (% PB)'],
+  [/^pida|insoluvel (em )?d(etergente )?a(cido)?/, 'pidams', 'PIDA (% MS)'],
+  [/^ps\b|proteina soluvel/, 4, 'Proteína solúvel (% PB)'],
+  [/^pndr\b|nao degrad/, 17, 'PNDR (% PB)'],
+  [/^pdr?\b|proteina degrad/, 'pd', 'Proteína degradável (% PB)'],
+  [/^pb\b|proteina bruta/, 3, 'Proteína bruta (PB)'],
+  [/^ms\b|materia seca/, 2, 'Matéria seca'],
+  [/^fdn\b|detergente neutro/, 11, 'FDN'],
+  [/^amido\b|starch/, 10, 'Amido'],
+  [/^ee\b|extrato etereo/, 8, 'Extrato etéreo'],
+  [/^mm\b|materia mineral|cinzas/, 9, 'Cinzas'],
+  [/lignina/, 12, 'Lignina'],
+  [/acuc/, 'acuc', 'Açúcares'],
+  [/^carb.*sol|soluve(l|is) em agua|^csa\b|^cso\b/, 'csa', 'Carboidratos solúveis em água'],
+  [/acido (latico|acetico|propionico|butirico)/, 'oa', 'Ácidos orgânicos'],
+  [/^kd\b/, 21, 'kd do FDN (CB3)'],
+  [/^ndt\b|nutrientes digestiveis/, 13, 'NDT'],
+  [/^em\b|metabolizavel/, 14, 'EM'],
+  [/^nem\b|^elm\b|liquida de manutencao/, 15, 'ELm'],
+  [/^neg\b|^elg\b|liquida de ganho/, 16, 'ELg'],
+  [/^ca\b|calcio/, 38, 'Cálcio'], [/^p\b|fosforo/, 39, 'Fósforo'], [/^mg\b|magnesio/, 40, 'Magnésio'], [/^cl\b|clor/, 41, 'Cloro'],
+  [/^k\b|potassio/, 42, 'Potássio'], [/^na\b|sodio/, 43, 'Sódio'], [/^s\b|enxofre/, 44, 'Enxofre'],
+  [/^co\b|cobalto/, 45, 'Cobalto'], [/^cu\b|cobre/, 46, 'Cobre'], [/^i\b|iodo/, 47, 'Iodo'], [/^fe\b|ferro/, 48, 'Ferro'],
+  [/^mn\b|manganes/, 49, 'Manganês'], [/^se\b|selenio/, 50, 'Selênio'], [/^zn\b|zinco/, 51, 'Zinco'],
+];
+const FIELD_LABEL = Object.fromEntries(FEED_GROUPS.flatMap(([, f]) => f.map(([j, l, u]) => [j, [l, u]])));
+const PCT_PB = new Set([4, 5, 17]);
+const NUM_TOK = /^-?\d+(?:[.,]\d+)?\s*(%|ppm|mg\/kg)?$/i;
+const toNum = (t) => parseFloat(String(t).replace(/\s*(%|ppm|mg\/kg)$/i, '').replace(',', '.'));
+// sugestão de alimento-base pelo tipo da amostra
+const LAUDO_BASE = [
+  [/silagem.*(grao umido|reidratad)|milho (grao )?umido|reidratad/, 46], [/snaplage|silagem de espiga/, 51], [/silagem.*milho|milho.*silagem/, 50],
+  [/silagem.*sorgo|sorgo.*silagem/, 81], [/silagem.*cana|cana/, 31], [/silagem.*soja/, 137], [/silagem.*(milheto)/, 96], [/silagem.*(aveia|azevem|trigo|cevada|triticale)/, 129],
+  [/silagem|pre.?secad|haylage/, 19], [/feno.*alfafa|alfafa/, 5], [/feno.*aveia/, 102], [/feno/, 18],
+  [/capim|pasto|braquiaria|brachiaria|mombaca|tifton|cynodon|panicum|forragem|piquete/, 17],
+  [/floculad/, 47], [/sorgo/, 79], [/milho/, 45], [/polpa.*citr/, 34], [/farelo.*soja/, 135], [/casca.*soja/, 133], [/soja/, 139],
+  [/caroco.*algodao/, 59], [/farelo.*algodao/, 58], [/ddg|destil/, 60], [/glutem|gluten/, 43],
+];
+function parseLaudo(text, baseMN) {
+  const lines = String(text).split(/\r?\n/).map((l) => l.replace(/ /g, ' ').trim()).filter(Boolean);
+  const meta = {}, got = [], skipped = [];
+  let mn = null;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i], n = nrm(raw);
+    const m = n.match(/^(amostra|descricao|tipo|data de analise|data emissao laudo|solicitante)\s*:\s*(.*)$/);
+    if (m) { const v = raw.slice(raw.indexOf(':') + 1).trim(); if (v) meta[m[1]] = v; continue; }
+    if (/expressos? (em|na) .*materia seca|base seca|100% (da )?ms/.test(n)) { mn = false; continue; }
+    if (/expressos? (em|na) .*materia (natural|original)|base (umida|natural)|tal como/.test(n)) { mn = true; continue; }
+    if (/^\d+\s*-\s/.test(n) || /esalq|laboratorio|universidade|departamento|laudo de analise/.test(n)) { if (/esalq/.test(n)) meta.lab = 'ESALQLab'; continue; }
+    // rótulo e valor: colunas por tabulação ou 2+ espaços; senão, número no fim da linha
+    let label = raw, val = null;
+    const cells = raw.split(/\t+| {2,}|;/).map((c) => c.trim()).filter(Boolean);
+    if (cells.length > 1) {
+      const k = cells.findIndex((c, j) => j > 0 && NUM_TOK.test(c));
+      if (k > 0) { label = cells.slice(0, k).join(' '); val = toNum(cells[k]); }
+    }
+    if (val === null) {
+      const t = raw.match(/^(.*?)[\s:=]+(-?\d+(?:[.,]\d+)?)\s*(%|ppm|mg\/kg)?$/i);
+      if (t && /[a-z]/i.test(t[1])) { label = t[1]; val = toNum(t[2]); }
+      else if (i + 1 < lines.length && NUM_TOK.test(lines[i + 1])) { val = toNum(lines[i + 1]); i++; }
+    }
+    if (val === null || !isFinite(val)) continue;
+    const nl = nrm(label).replace(/^[-–•·\s]+/, '');
+    const rule = LAUDO_RULES.find(([re]) => re.test(nl));
+    if (!rule) { skipped.push(label.replace(/\s+/g, ' ')); continue; }
+    if (rule[1] === null) { skipped.push(label.replace(/\s+/g, ' ')); continue; }
+    let v = val;
+    const tgt = rule[1];
+    if (typeof tgt === 'number' && tgt >= 45 && tgt <= 51 && /\(%\)|%\s*$/.test(nl)) v *= 1e4;
+    if (typeof tgt === 'number' && tgt >= 38 && tgt <= 44 && /ppm|mg\/kg|g\/kg/.test(nl)) v /= /g\/kg/.test(nl) && !/mg\/kg/.test(nl) ? 10 : 1e4;
+    if (typeof tgt === 'number' && tgt >= 13 && tgt <= 16 && /mj/.test(nl)) v /= 4.184;
+    if (typeof tgt === 'number' && tgt >= 14 && tgt <= 16 && /kcal/.test(nl)) v /= 1000;
+    got.push({ tgt, v, label: label.replace(/\s+/g, ' ').replace(/\s*-\s*$/, '') });
+  }
+  const isMN = baseMN ?? mn ?? false;
+  return { meta, got, skipped, mnDetected: mn, isMN };
+}
+// do resultado lido para os 55 campos: valores do laudo, derivados e alimento-base
+function laudoRows(P) {
+  const rows = new Map();               // idx -> {v, src, label}
+  const put = (j, v, src, label) => { if (!rows.has(j) || src === 'laudo') rows.set(j, { v, src, label }); };
+  let pd = null, pidams = null, oa = 0, oaN = 0, acuc = null, csa = null;
+  for (const g of P.got) {
+    if (typeof g.tgt === 'number') put(g.tgt, g.v, 'laudo', g.label);
+    else if (g.tgt === 'pd') pd = g;
+    else if (g.tgt === 'pidams') pidams = g;
+    else if (g.tgt === 'oa') { oa += g.v; oaN++; }
+    else if (g.tgt === 'acuc') acuc = g;
+    else if (g.tgt === 'csa') csa = g;
+  }
+  const ms = rows.get(2)?.v;
+  if (P.isMN && ms > 0) for (const [j, r] of rows) if (j !== 2 && !PCT_PB.has(j) && j !== 21 && j !== 25) r.v = r.v / (ms / 100);
+  const f = P.isMN && ms > 0 ? 100 / ms : 1;
+  if (pd && !rows.has(17)) put(17, 100 - pd.v, 'calc', `100 − ${pd.label}`);
+  const pb = rows.get(3)?.v;
+  if (pidams && !rows.has(5) && pb > 0) put(5, pidams.v * f / pb * 100, 'calc', `${pidams.label} ÷ PB`);
+  if (oaN) put(7, oa * f, 'calc', 'soma dos ácidos lático, acético etc.');
+  if (acuc) put(6, acuc.v * f, 'laudo', acuc.label); else if (csa) put(6, csa.v * f, 'laudo', csa.label);
+  return rows;
+}
+// EM, ELm e ELg a partir do NDT, como na biblioteca da NASEM (EM = NDT × 0,04409 × 0,82; ELm e ELg pelas equações do NRC)
+function energyFromTDN(tdn) {
+  const me = tdn * 0.04409 * 0.82;
+  return { 14: me, 15: 1.37 * me - 0.138 * me * me + 0.0105 * me ** 3 - 1.12, 16: 1.42 * me - 0.174 * me * me + 0.0122 * me ** 3 - 1.65 };
+}
+function guessBase(meta) {
+  const t = nrm([meta.tipo, meta.descricao].filter(Boolean).join(' '));
+  const hit = LAUDO_BASE.find(([re]) => re.test(t));
+  return hit ? findFeed(hit[1]) : null;
+}
+const MANUAL_FIELDS = [2, 3, 4, 5, 17, 8, 9, 10, 11, 12, 6, 7, 13, 15, 16, 38, 39, 40, 42, 43, 44];
+function openLaudo() {
+  const dlg = $('#laudo-dialog');
+  const close = () => dlg.close();
+  let P = null, rows = null, base = null, manual = false;
+  const txt = h('textarea', { class: 'laudo-txt', rows: 9, placeholder: 'Cole aqui o texto do laudo (no PDF ou no portal do laboratório: Ctrl/Cmd + A, copiar, colar).' });
+  const fileIn = h('input', { type: 'file', accept: '.txt,.csv,.tsv,.pdf,text/plain', hidden: true, onchange: async (e) => {
+    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      alert('O app não lê PDF diretamente. Abra o PDF, selecione todo o texto (Ctrl/Cmd + A), copie e cole no quadro.\n\nSe o texto não puder ser selecionado (PDF em forma de imagem), use "Digitar os valores".'); return;
+    }
+    txt.value = await file.text(); read();
+  } });
+  const review = h('div', { class: 'laudo-review' });
+  const nameIn = h('input', { placeholder: 'Nome do alimento' });
+  const priceIn = h('input', { type: 'number', step: 'any', min: 0, placeholder: 'opcional' });
+  const baseIn = h('input', { class: 'feed', list: 'feedlist', placeholder: 'alimento-base (digite para buscar)', onchange: () => { const L = findFeed(parseFloat(baseIn.value)); if (L) { base = L; draw(); } } });
+  const unitSel = h('select', { onchange: () => { if (!manual) read(); } }, h('option', { value: 'ms' }, 'na matéria seca (MS)'), h('option', { value: 'mn' }, 'na matéria natural (MN)'));
+  const calcEn = h('input', { type: 'checkbox' });
+  function read() {
+    manual = false;
+    P = parseLaudo(txt.value, unitSel.value === 'mn' ? true : unitSel.dataset.touched ? false : null);
+    if (P.mnDetected !== null && !unitSel.dataset.touched) unitSel.value = P.isMN ? 'mn' : 'ms';
+    if (!P.got.length) { review.innerHTML = ''; review.append(h('p', { class: 'note warn' }, 'Nenhuma análise reconhecida. Confira se o texto tem o nome da análise e o valor na mesma linha (ou na linha seguinte), ou use "Digitar os valores".')); return; }
+    rows = laudoRows(P);
+    base = guessBase(P.meta) || base || findFeed(50);
+    const nm = P.meta.descricao || P.meta.tipo || 'Alimento do laudo';
+    nameIn.value = nm + (P.meta.amostra ? ` (laudo ${P.meta.amostra})` : '');
+    draw();
+  }
+  function startManual() {
+    manual = true; P = { meta: {}, got: [], skipped: [], isMN: false };
+    rows = new Map(MANUAL_FIELDS.map((j) => [j, { v: null, src: 'laudo', label: '' }]));
+    base = base || findFeed(parseFloat(baseIn.value)) || findFeed(50);
+    if (!nameIn.value) nameIn.value = 'Alimento do laudo';
+    draw();
+  }
+  // linha final de 55 campos
+  function build() {
+    const b = (base.row || base.comp).map((v) => (typeof v === 'number' ? v : null));
+    const out = b.slice();
+    const val = (j) => rows.get(j)?.v;
+    for (const [j, r] of rows) if (typeof r.v === 'number' && isFinite(r.v)) out[j] = r.v;
+    // aminoácidos (%MS) acompanham a PB do laudo
+    if (typeof val(3) === 'number' && b[3] > 0) for (let j = 26; j <= 37; j++) if (typeof b[j] === 'number') out[j] = b[j] * val(3) / b[3];
+    // energia: calcula o que o laudo não trouxe (ou tudo, se marcado) a partir do NDT
+    if (typeof val(13) === 'number') { const e = energyFromTDN(val(13)); for (const j of [14, 15, 16]) if (calcEn.checked || typeof val(j) !== 'number') out[j] = e[j]; }
+    if (priceIn.value !== '') out[0] = +priceIn.value;
+    return out;
+  }
+  function draw() {
+    review.innerHTML = '';
+    if (!rows || !base) return;
+    baseIn.value = `${base.id} · ${base.name}`;
+    const b = base.row || base.comp;
+    const out = build();
+    const tb = h('tbody');
+    const order = [...rows.keys()].sort((a, c) => a - c);
+    for (const j of order) {
+      const r = rows.get(j), [lab, unit] = FIELD_LABEL[j];
+      const inp = h('input', { type: 'number', step: 'any', value: typeof r.v === 'number' ? +r.v.toPrecision(5) : '', oninput: (e) => { r.v = e.target.value === '' ? null : +e.target.value; r.src = 'laudo'; refreshTail(); } });
+      tb.append(h('tr', {},
+        h('td', {}, lab, h('div', { class: 'note small' }, r.src === 'calc' ? `calculado: ${r.label}` : r.label || '')),
+        h('td', { class: 'n' }, inp), h('td', {}, unit),
+        h('td', { class: 'n muted' }, typeof b[j] === 'number' ? fmt(b[j], j >= 45 ? 1 : 2) : '–')));
+    }
+    const tail = h('div', { class: 'laudo-tail' });
+    function refreshTail() {
+      const o = build(); tail.innerHTML = '';
+      const en = [14, 15, 16].map((j) => `${FIELD_LABEL[j][0]} ${fmt(o[j], 2)}`).join(' · ');
+      const cnf = 100 - (o[3] || 0) - (o[8] || 0) - (o[9] || 0) - (o[11] || 0);
+      const kept = 55 - [...rows.values()].filter((r) => typeof r.v === 'number').length;
+      tail.append(...[
+        h('p', { class: 'note small' }, `Energia usada (Mcal/kg MS): ${en}${typeof rows.get(13)?.v === 'number' && (calcEn.checked || ![14, 15, 16].every((j) => typeof rows.get(j)?.v === 'number')) ? ' (o que faltou no laudo foi calculado do NDT, como na biblioteca NASEM)' : ''}.`),
+        h('p', { class: 'note small' }, `CNF pela diferença: ${fmt(cnf, 1)}% MS. Os outros ${kept} campos (cinética, aminoácidos, microminerais, vitaminas, % de volumoso e fator de efetividade da FDN) vêm do alimento-base; os aminoácidos são ajustados pela PB do laudo.`),
+        cnf < 0 ? h('p', { class: 'note warn' }, 'PB + EE + cinzas + FDN passam de 100%: confira se os valores estão na matéria seca.') : null,
+        P.skipped.length ? h('details', { class: 'note small' }, h('summary', {}, `${P.skipped.length} análise(s) do laudo não usadas pelo modelo`), h('p', {}, P.skipped.join(' · '))) : null].filter(Boolean));
+    }
+    review.append(
+      h('div', { class: 'laudo-form' },
+        h('label', {}, h('span', {}, 'Nome'), nameIn),
+        h('label', {}, h('span', {}, 'Alimento-base'), baseIn),
+        h('label', {}, h('span', {}, 'Valores do laudo'), unitSel),
+        h('label', {}, h('span', {}, 'Preço (R$/t MN)'), priceIn),
+        h('label', { class: 'chk' }, calcEn, h('span', {}, 'Calcular EM, ELm e ELg a partir do NDT, mesmo que o laudo traga esses valores'))),
+      P.meta.amostra || P.meta.lab ? h('p', { class: 'note small' }, [P.meta.lab, P.meta.amostra && `amostra ${P.meta.amostra}`, P.meta['data de analise'] && `análise em ${P.meta['data de analise']}`].filter(Boolean).join(' · ')) : null,
+      h('div', { class: 'scroll' }, h('table', { class: 'opt laudo' },
+        h('thead', {}, h('tr', {}, h('th', {}, manual ? 'Análise' : 'Análise reconhecida'), h('th', { class: 'n' }, 'Valor usado'), h('th', {}, ''), h('th', { class: 'n' }, 'Alimento-base'))), tb)),
+      tail,
+      h('div', { class: 'fe-btns' },
+        h('button', { onclick: () => { const o = build(); close(); openFeedEditor({ mode: 'new', from: { row: o } }); setTimeout(() => { const n = $('#feed-dialog .fe-name'); if (n) { n.value = nameIn.value; n.dispatchEvent(new Event('input')); } }, 0); } }, 'Revisar todos os campos'),
+        h('button', { onclick: () => save(false) }, 'Salvar na minha biblioteca'),
+        h('button', { class: 'primary', onclick: () => save(true) }, 'Salvar e usar na dieta')));
+    refreshTail();
+    calcEn.onchange = refreshTail;
+  }
+  function save(use) {
+    const row = build();
+    if (!(row[2] > 0)) { alert('Informe a matéria seca do alimento.'); return; }
+    const id = nextUserId(), name = nameIn.value.trim() || 'Alimento do laudo';
+    USER_LIB.push({ id, name, row }); saveUserLib(); refreshFeedList();
+    if (use && state.diet.length < DIET_ROWS) { state.diet.push({ id, name, pct: 0, comp: row.slice() }); optResult = null; renderDiet(); update(); }
+    close(); renderLibManager();
+    if (!use) { renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); }
+  }
+  unitSel.addEventListener('change', () => { unitSel.dataset.touched = '1'; });
+  dlg.innerHTML = '';
+  dlg.append(h('div', { class: 'fe' },
+    h('div', { class: 'fe-head' }, h('h2', {}, 'Importar laudo de análise'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+    h('p', { class: 'note' }, 'O app reconhece as análises usuais (MS, PB, frações da proteína, FDN, amido, EE, cinzas, lignina, açúcares, ácidos, NDT, energia e minerais). O que o laudo não traz vem de um alimento-base da biblioteca. Confira os valores antes de salvar.'),
+    txt,
+    h('div', { class: 'fe-btns' },
+      h('label', { class: 'btn' }, 'Abrir arquivo de texto', fileIn),
+      h('button', { onclick: startManual }, 'Digitar os valores'),
+      h('button', { class: 'primary', onclick: read }, 'Ler o laudo')),
+    review));
+  dlg.showModal();
+}
+
 // ------------------------------------------------------------------ cenários guardados no aparelho
 const SCEN_KEY = 'bcnrm-web:cenarios';
 const scenList = () => { try { return JSON.parse(localStorage.getItem(SCEN_KEY)) || []; } catch (_) { return []; } };
@@ -16641,6 +16885,7 @@ function renderLibManager() {
     h('div', { class: 'fe-btns' },
       fromIn,
       h('button', { class: 'primary', onclick: () => { const L = findFeed(parseFloat(fromIn.value)); openFeedEditor({ mode: 'new', from: L ? { row: L.row || L.comp } : null }); } }, 'Novo alimento'),
+      h('button', { onclick: () => { close(); openLaudo(); } }, 'Importar laudo'),
       h('button', { onclick: () => { const blob = new Blob([JSON.stringify(USER_LIB, null, 1)], { type: 'application/json' }); h('a', { href: URL.createObjectURL(blob), download: 'minha-biblioteca-bcnrm.json' }).click(); } }, 'Exportar'),
       h('label', { class: 'btn' }, 'Importar', fileIn))));
 }
@@ -16900,7 +17145,7 @@ function load(st) {
 }
 
 function init() {
-  document.body.append(h('datalist', { id: 'feedlist' }), h('dialog', { id: 'feed-dialog' }), h('dialog', { id: 'lib-dialog' }));
+  document.body.append(h('datalist', { id: 'feedlist' }), h('dialog', { id: 'feed-dialog' }), h('dialog', { id: 'lib-dialog' }), h('dialog', { id: 'laudo-dialog' }));
   refreshFeedList();
   $('#btn-lib').addEventListener('click', () => { renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); });
   $('#add-feed').addEventListener('click', () => {
