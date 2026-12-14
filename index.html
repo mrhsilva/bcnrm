@@ -114,7 +114,12 @@ dialog::backdrop { background: rgba(20, 30, 22, .35); }
 .lb-tabs button { font: inherit; border: 1px solid var(--line); border-bottom: none; background: var(--bg); border-radius: 8px 8px 0 0; padding: 6px 12px; cursor: pointer; color: var(--muted); }
 .lb-tabs button.on { background: #fff; color: var(--ink); font-weight: 600; border-color: var(--accent); }
 .lb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .lb-bar input { flex: 1; min-width: 220px; }
-.lb-bar button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; margin-left: auto; }
+.lb-btns { display: flex; gap: 6px; margin-left: auto; } .lb-btns[hidden] { display: none; }
+.lb-bar button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+.lb-bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.lb-tag { margin-left: 6px; font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.imp-opts { display: grid; gap: 10px; } .imp-opt { display: grid; gap: 4px; text-align: left; font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
+.imp-opt:hover { border-color: var(--accent); } .imp-opt .btn { justify-self: start; margin-top: 4px; background: var(--accent); color: #fff; border-radius: 8px; padding: 5px 12px; font-weight: 600; }
 .lb-scroll { max-height: 58vh; } table.lb th { cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: #fff; } table.lb th .u { font-weight: 400; font-size: 10px; color: var(--muted); }
 table.lb td a { color: var(--ink); text-decoration: none; } table.lb td a:hover { color: var(--accent); } table.lb tr.open td { background: #f4f7f2; }
 .lb-detail { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 18px; padding: 6px 4px 10px; font-size: 12px; }
@@ -335,7 +340,7 @@ table.scen td.d { color: var(--muted); white-space: nowrap; font-size: 12px; } t
   <span class="sp"></span>
   <span id="timing"></span>
   <button id="btn-scen" title="Cenários guardados neste aparelho">Meus cenários</button>
-  <button id="btn-lib" title="Ver as bibliotecas NASEM, da planilha e a sua; criar e importar alimentos">Bibliotecas</button>
+  <button id="btn-lib" title="Bibliotecas NASEM e do usuário; criar e importar alimentos">Bibliotecas</button>
   <button id="btn-reset" title="Voltar ao exemplo da planilha">Exemplo</button>
   <label class="btn" title="Abrir cenário salvo">Abrir<input id="btn-import" type="file" accept=".json" hidden></label>
   <button id="btn-export" title="Salvar cenário em arquivo">Salvar</button>
@@ -15244,8 +15249,8 @@ function refreshFeedList() {
   const dl = $('#feedlist');
   if (!dl) return;
   dl.innerHTML = '';
-  for (const f of USER_LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, 'minha biblioteca'));
-  for (const f of LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, f.user ? 'biblioteca do usuário (planilha)' : 'NASEM'));
+  for (const f of USER_LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, 'biblioteca do usuário'));
+  for (const f of LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, f.user ? 'biblioteca do usuário (planilha)' : 'NASEM (padrão)'));
 }
 
 // ------------------------------------------------------------------ esquema das entradas (aba Inputs, coluna D)
@@ -16098,6 +16103,9 @@ const LAUDO_BASE = [
   [/aveia.*grao|grao.*aveia/, 45], [/^palha|palha de/, 18],
   [/capim|pasto|pastag|pastejo|braquiaria|brachiaria|mombaca|tanzania|coloniao|marandu|xaraes|piata|tifton|cynodon|estrela|panicum|andropogon|azevem|aveia|leucena|trevo|forragem|piquete/, 17],
   [/casca.*algodao|algodao.*casca/, 57], [/gluten.*60|glutem.*60|protenose|corn g\. meal/, 44], [/refinazil|promil|gluten|glutem/, 43],
+  [/corn silage|maize silage/, 50], [/sorghum silage/, 81], [/haylage|grass silage|silage/, 19], [/alfalfa|lucerne/, 5], [/\bhay\b|straw/, 18], [/grass|pasture|fresh forage|greenchop/, 17],
+  [/steam.?flaked|flaked/, 47], [/high.?moisture/, 46], [/soybean meal|soy meal/, 135], [/soybean hulls|soy hulls/, 133], [/cottonseed meal/, 58], [/whole cottonseed|cottonseed/, 59],
+  [/distillers|ddgs/, 60], [/citrus/, 34], [/gluten meal/, 44], [/gluten feed/, 43], [/sorghum grain|milo/, 79], [/corn|maize|barley|wheat|oat|grain/, 45],
   [/floculad/, 47], [/sorgo/, 79], [/milho/, 45], [/polpa.*citr/, 34], [/farelo.*soja/, 135], [/casca.*soja/, 133], [/soja/, 139],
   [/caroco.*algodao/, 59], [/farelo.*algodao/, 58], [/ddg|destil/, 60], [/glutem|gluten/, 43],
 ];
@@ -16264,7 +16272,7 @@ function openLaudo() {
       tail,
       h('div', { class: 'fe-btns' },
         h('button', { onclick: () => { const o = build(); close(); openFeedEditor({ mode: 'new', from: { row: o } }); setTimeout(() => { const n = $('#feed-dialog .fe-name'); if (n) { n.value = nameIn.value; n.dispatchEvent(new Event('input')); } }, 0); } }, 'Revisar todos os campos'),
-        h('button', { onclick: () => save(false) }, 'Salvar na minha biblioteca'),
+        h('button', { onclick: () => save(false) }, 'Salvar na biblioteca do usuário'),
         h('button', { class: 'primary', onclick: () => save(true) }, 'Salvar e usar na dieta')));
     refreshTail();
     calcEn.onchange = refreshTail;
@@ -16275,8 +16283,8 @@ function openLaudo() {
     const id = nextUserId(), name = nameIn.value.trim() || 'Alimento do laudo';
     USER_LIB.push({ id, name, row }); saveUserLib(); refreshFeedList();
     if (use && state.diet.length < DIET_ROWS) { state.diet.push({ id, name, pct: 0, comp: row.slice() }); optResult = null; renderDiet(); update(); }
-    close(); renderLibManager();
-    if (!use) { renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); }
+    close();
+    if (!use) { libBrowse.flash = `"${name}" foi salvo na biblioteca do usuário.`; openLibBrowser('usuario'); }
   }
   unitSel.addEventListener('change', () => { unitSel.dataset.touched = '1'; });
   dlg.innerHTML = '';
@@ -16295,9 +16303,9 @@ function openLaudo() {
 // ------------------------------------------------------------------ importar biblioteca do RLM 3.2 (.R3A)
 // O .R3A é um pacote com tabelas XML (Alim, NutrAlim, Nutr…) comprimidas em blocos zlib.
 // inflate (RFC 1950/1951) pequeno, sem dependências; devolve os bytes e quanto consumiu
-function zinflate(src, pos) {
-  if ((src[pos] & 15) !== 8 || ((src[pos] << 8) | src[pos + 1]) % 31) throw new Error('zlib');
-  let p = pos + 2, bit = 0, out = new Uint8Array(1 << 16), n = 0;
+function zinflate(src, pos, raw = false) {
+  if (!raw && ((src[pos] & 15) !== 8 || ((src[pos] << 8) | src[pos + 1]) % 31)) throw new Error('zlib');
+  let p = raw ? pos : pos + 2, bit = 0, out = new Uint8Array(1 << 16), n = 0;
   const need = (k) => { if (n + k > out.length) { let L = out.length * 2; while (L < n + k) L *= 2; const o = new Uint8Array(L); o.set(out.subarray(0, n)); out = o; } };
   const bits = (k) => { let v = 0; for (let i = 0; i < k; i++) { if (p >= src.length) throw new Error('fim'); v |= ((src[p] >> bit) & 1) << i; if (++bit === 8) { bit = 0; p++; } } return v; };
   const table = (lens) => { const cnt = new Uint16Array(16), offs = new Uint16Array(16), sym = new Uint16Array(lens.length);
@@ -16334,7 +16342,7 @@ function zinflate(src, pos) {
     }
   }
   if (bit) p++;
-  return { data: out.subarray(0, n), end: p + 4 };
+  return { data: out.subarray(0, n), end: raw ? p : p + 4 };
 }
 function readR3A(buf) {
   const src = new Uint8Array(buf), parts = [];
@@ -16394,75 +16402,313 @@ function rlmRow(f, base) {
   if (typeof f.preco === 'number' && f.preco > 0) set(0, f.preco);
   return { row: out, src };
 }
-function openRLM(buf, fileName) {
-  let feeds;
-  try { feeds = readR3A(buf); } catch (e) { alert('Não foi possível ler o arquivo do RLM.'); return; }
-  if (!feeds.length) { alert('Nenhum alimento encontrado neste arquivo.'); return; }
+// ------------------------------------------------------------------ importar alimentos de outros programas e tabelas
+// Formatos: RLM 3.2 (.R3A), planilhas Excel (.xlsx) e CSV com uma linha por alimento (exportações do CNCPS/NDS,
+// BR-Corte, CQBAL, tabelas próprias), arquivo .json do BCNRM web e texto de laudo.
+function unzipEntries(buf) {
+  const u = new Uint8Array(buf), dv = new DataView(buf), out = new Map();
+  let e = u.length - 22; while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let i = 0; i < n; i++) {
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u.subarray(p + 46, p + 46 + nl));
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+    out.set(name, { method, data: u.subarray(ds, ds + csize) });
+    p += 46 + nl + xl + cl;
+  }
+  return (name) => { const f = out.get(name); if (!f) return null; const d = f.method === 0 ? f.data : zinflate(f.data, 0, true).data; return new TextDecoder('utf-8').decode(d); };
+}
+const xmlText = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, c) => String.fromCharCode(+c)).replace(/&amp;/g, '&');
+function readXLSX(buf) {
+  const get = unzipEntries(buf);
+  const ss = []; const sx = get('xl/sharedStrings.xml');
+  if (sx) for (const m of sx.matchAll(/<si>([\s\S]*?)<\/si>/g)) ss.push(xmlText([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join('')));
+  const wb = get('xl/workbook.xml') || '', rels = get('xl/_rels/workbook.xml.rels') || '';
+  const target = Object.fromEntries([...rels.matchAll(/<Relationship [^>]*?Id="([^"]+)"[^>]*?Target="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const col = (ref) => { let c = 0; for (const ch of ref.match(/^[A-Z]+/)[0]) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
+  const sheets = [];
+  for (const m of wb.matchAll(/<sheet [^>]*?name="([^"]+)"[^>]*?r:id="([^"]+)"/g)) {
+    let t = target[m[2]] || ''; t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+    const x = get(t); if (!x) continue;
+    const rows = [];
+    for (const r of x.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row = [];
+      for (const c of r[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const ref = (c[1].match(/r="([A-Z]+)\d+"/) || [])[1]; if (!ref) continue;
+        const t2 = (c[1].match(/t="(\w+)"/) || [])[1], v = ((c[2] || '').match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        let val = '';
+        if (t2 === 's' && v !== undefined) val = ss[+v] ?? '';
+        else if (t2 === 'inlineStr') val = xmlText([...(c[2] || '').matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((q) => q[1]).join(''));
+        else if (v !== undefined) val = xmlText(v);
+        row[col(ref)] = val;
+      }
+      rows.push(Array.from(row, (q) => q ?? ''));
+    }
+    sheets.push({ name: xmlText(m[1]), rows });
+  }
+  return sheets;
+}
+function readDelimited(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
+  const sample = lines.slice(0, 20).join('\n');
+  const d = ['\t', ';', ','].map((c) => [c, (sample.match(new RegExp(c === '\t' ? '\\t' : c, 'g')) || []).length]).sort((a, b) => b[1] - a[1])[0][0];
+  return lines.map((l) => {
+    const out = []; let cur = '', q = false;
+    for (let i = 0; i < l.length; i++) { const ch = l[i];
+      if (q) { if (ch === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === d) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+    out.push(cur.trim()); return out;
+  });
+}
+const numOf = (s) => { if (typeof s === 'number') return s; s = String(s ?? '').trim(); if (!s) return null;
+  if (/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s) || /^-?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else if (/^-?\d{1,3}(,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, ''); else s = s.replace(',', '.');
+  const v = parseFloat(s); return isFinite(v) && /^-?[\d.]+(e-?\d+)?\s*%?$/i.test(s) ? v : null; };
+// cabeçalho → campo do modelo
+const TAB_RULES = [
+  [/^(feed|feed ?name|alimento|alimentos|ingrediente|nome|name|descricao|description|produto)$/, 'nome'],
+  [/^(id|ifn|cod|codigo|code|n|no|numero)$/, null],
+  [/^(cost|custo|preco|price|valor)/, 0], [/^(forage|volumoso|forragem|% ?volumoso)/, 1], [/^(dm|ms|materia seca|dry matter)$/, 2],
+  [/^(cp|pb|proteina bruta|crude protein)$/, 3], [/^(sp|solp|sol ?cp|solcp|ps|proteina soluvel|soluble (crude )?protein)$/, 4],
+  [/^(adicp|adip|pida|adin|pida ?pb)$/, 5], [/^(sugars?|acucar(es)?( simples)?|wsc|esc|cs[ao])$/, 6], [/^(oa|organic acids?|acidos organicos|ac(idos)? org)/, 7],
+  [/^(fat|ee|extrato etereo|ether extract|gordura|crude fat|lipideos)$/, 8], [/^(ash|cinzas?|mm|materia mineral)$/, 9], [/^(starch|amido)$/, 10],
+  [/^(ndf|fdn|andf|andfom|fdncp|fdn ?cp|ndfom)$/, 11], [/^(lignin|lignina|adl|lig)$/, 12], [/^(tdn|ndt|tdn1x)$/, 13],
+  [/^(me|em|energia metabolizavel|metabolizable energy)$/, 14], [/^(nem|nema|elm|net energy maintenance)$/, 15], [/^(neg|nega|elg|net energy gain)$/, 16],
+  [/^(rup|undp|pndr|pnd|proteina nao degradavel)$/, 17], [/^(rdp|pdr|pd|proteina degradavel|degradable protein)$/, 'rdp'],
+  [/^kd ?(pb|cp|prot|b2?)$/, 18], [/^kd ?cb1$/, 19], [/^kd ?cb2$/, 20], [/^kd ?(cb3|fdn|ndf)$/, 21],
+  [/^(pbid|drup|dig ?rup|digestibilidade intestinal( da)?( pndr)?)$/, 22], [/^cb1 ?id$/, 23], [/^cb2 ?id$/, 24],
+  [/^(pef|fator de efetividade|efetividade)$/, 25], [/^(pendf|pe ?ndf|fdnfe|fdn ?fe)$/, 'pendf'],
+  ...[['arg', 'arginin'], ['his', 'histidin'], ['ile', 'isoleucin'], ['leu', 'leucin'], ['lys', 'lisin|lysin'], ['met', 'metionin|methionin'], ['cys', 'cisti?n|cystin'], ['phe', 'fenilalanin|phenylalanin'], ['tyr', 'tirosin|tyrosin'], ['thr', 'treonin|threonin'], ['trp', 'triptofan|tryptophan'], ['val', 'valin']]
+    .map(([a, b], k) => [new RegExp(`^(${a}|${b}a?e?)$`), 26 + k]),
+  ...[['ca', 'calcio|calcium'], ['p', 'fosforo|phosphorus'], ['mg', 'magnesio|magnesium'], ['cl', 'cloro|cloreto|chlorine|chloride'], ['k', 'potassio|potassium'], ['na', 'sodio|sodium'], ['s', 'enxofre|sulfur|sulphur'],
+    ['co', 'cobalto|cobalt'], ['cu', 'cobre|copper'], ['i', 'iodo|iodine'], ['fe', 'ferro|iron'], ['mn', 'manganes|manganese'], ['se', 'selenio|selenium'], ['zn', 'zinco|zinc']]
+    .map(([a, b], k) => [new RegExp(`^(${a}|${b})$`), 38 + k]),
+  [/^vit(amina|amin)? ?a$/, 52], [/^vit(amina|amin)? ?d3?$/, 53], [/^vit(amina|amin)? ?e$/, 54],
+];
+const TAB_TARGETS = [['', '— não usar —'], ['nome', 'Nome do alimento'], ...FEED_GROUPS.flatMap(([, f]) => f.map(([j, l, u]) => [j, `${l} (${u})`])),
+  ['rdp', 'PDR, proteína degradável (% PB)'], ['pendf', 'FDNfe (% MS)']];
+function splitHeader(hd) {
+  const n = nrm(hd).replace(/[_]/g, ' ');
+  const m = n.match(/^([^,(\[]*?)\s*(?:[,(\[]\s*(.*?)[)\]]?)?$/) || [n, n, ''];
+  return { key: m[1].replace(/[.:%]+$/, '').trim(), unit: (m[2] || '').trim() };
+}
+function guessTarget(hd) { const { key } = splitHeader(hd); const r = TAB_RULES.find(([re]) => re.test(key)); return r ? r[1] : ''; }
+function findHeaderRow(rows) {
+  let best = -1, score = 0;
+  for (let i = 0; i < Math.min(rows.length, 40); i++) {
+    const t = rows[i].map(guessTarget), s = t.filter((x) => x !== '' && x !== null).length + (t.includes('nome') ? 2 : 0);
+    if (s > score) { score = s; best = i; }
+  }
+  return score >= 3 ? best : -1;
+}
+// uma linha da tabela → valores no padrão do modelo (base MS, unidades métricas)
+function tabRecord(row, cols, opts) {
+  const rec = { nome: '', vals: {} };
+  const ms0 = cols.find((c) => c.t === 2); const msVal = ms0 ? numOf(row[ms0.i]) : null;
+  for (const c of cols) {
+    if (c.t === '' || c.t === null) continue;
+    if (c.t === 'nome') { rec.nome = String(row[c.i] ?? '').trim(); continue; }
+    if (c.t in rec.vals) continue;                       // vale a primeira coluna de cada campo
+    let v = numOf(row[c.i]); if (v === null) continue;
+    const u = c.unit, j = c.t;
+    if (typeof j === 'number') {
+      if (j >= 14 && j <= 16) { if (/mj/.test(u)) v /= 4.184; else if (/kcal/.test(u)) v /= 1000; }
+      if (j >= 38 && j <= 44 && /ppm|mg ?\/ ?kg/.test(u)) v /= 1e4; else if (j >= 38 && j <= 44 && /g ?\/ ?kg/.test(u)) v /= 10;
+      if (j >= 45 && j <= 51 && /%/.test(u)) v *= 1e4;
+      if ((j === 52 || j === 53) && /kg/.test(u)) v /= 1000;
+      if (j === 54 && /\/ ?g\b/.test(u)) v *= 1000;
+      if (j === 0 && /\/ ?kg/.test(u)) v *= 1000;
+    }
+    const mn = opts.mn || /\b(af|mn|as fed|materia natural|tal como)\b/.test(u);
+    const pctPB = /(cp|pb|crude protein)\s*$/.test(u) || /% ?(cp|pb)/.test(u);
+    rec.vals[j] = { v, mn: mn && j !== 2 && j !== 0 && !pctPB && !(typeof j === 'number' && (j === 1 || (j >= 17 && j <= 25))), pctPB };
+  }
+  // para a MS: valores na matéria natural, conversões e derivados
+  const ms = rec.vals[2]?.v ?? msVal;
+  const g = {}; for (const [j, o] of Object.entries(rec.vals)) g[j] = o.mn && ms > 0 ? o.v / (ms / 100) : o.v;
+  const pb = g[3];
+  const flag = (j) => rec.vals[j];
+  if (flag(4) && !flag(4).pctPB && /dm|ms/.test(cols.find((c) => c.t === 4)?.unit || '') && pb > 0) g[4] = g[4] / pb * 100;
+  if (flag(5) && /dm|ms/.test(cols.find((c) => c.t === 5)?.unit || '') && pb > 0) g[5] = g[5] / pb * 100;
+  if (flag(17) && /dm|ms/.test(cols.find((c) => c.t === 17)?.unit || '') && pb > 0) g[17] = g[17] / pb * 100;
+  if (g.rdp !== undefined && g[17] === undefined) { const dm = /dm|ms/.test(cols.find((c) => c.t === 'rdp')?.unit || ''); g[17] = 100 - (dm && pb > 0 ? g.rdp / pb * 100 : g.rdp); }
+  if (g.pendf !== undefined && g[25] === undefined && g[11] > 0) g[25] = Math.min(100, g.pendf / g[11] * 100);
+  for (let j = 26; j <= 37; j++) if (g[j] !== undefined && flag(j)?.pctPB && pb > 0) g[j] = g[j] * pb / 100;
+  delete g.rdp; delete g.pendf;
+  rec.g = g;
+  return rec;
+}
+function tabRow(rec, base) {
+  const b = base ? (base.row || base.comp).map((x) => (typeof x === 'number' ? x : 0)) : new Array(55).fill(0);
+  const out = b.slice(), g = rec.g;
+  for (const [j, v] of Object.entries(g)) out[+j] = v;
+  if (g[13] > 0) { const e = energyFromTDN(g[13]); for (const j of [14, 15, 16]) if (g[j] === undefined) out[j] = Math.max(0, e[j]); }
+  if (base && g[3] > 0 && b[3] > 0) for (let j = 26; j <= 37; j++) if (g[j] === undefined) out[j] = b[j] * g[3] / b[3];
+  return out;
+}
+function tabBase(rec) {
+  const t = nrm(rec.nome), g = rec.g;
+  if (/ureia|urea\b|amireia|biureto/.test(t)) return null;
+  const hit = LAUDO_BASE.find(([re]) => re.test(t)); if (hit) return findFeed(hit[1]);
+  if ((g[9] || 0) >= 50 || (!(g[3] > 0) && !(g[11] > 0) && !(g[13] > 0))) return null;
+  if ((g[1] || 0) >= 50 || (g[11] || 0) >= 45) return findFeed((g[2] || 0) >= 75 ? 18 : (g[2] || 0) >= 45 ? 19 : 17);
+  return findFeed((g[3] || 0) >= 30 ? 135 : 45);
+}
+// tela de mapeamento das colunas
+function openTableImport(sheets, fileName) {
   const dlg = $('#laudo-dialog');
   const close = () => dlg.close();
-  const items = feeds.map((f) => { const base = rlmBase(f); return { f, base, ok: false }; }).sort((a, b) => a.f.nome.localeCompare(b.f.nome, 'pt-BR'));
+  let si = Math.max(0, sheets.findIndex((s) => findHeaderRow(s.rows) >= 0));
+  let cols = [], hr = -1, mnSel;
+  function prepare() {
+    const rows = sheets[si].rows; hr = findHeaderRow(rows);
+    if (hr < 0) { cols = []; return; }
+    const hdr = rows[hr]; const seen = new Set();
+    cols = hdr.map((hd, i) => ({ i, hd: String(hd || '').trim(), unit: splitHeader(hd || '').unit, t: guessTarget(hd || '') }))
+      .filter((c) => c.hd && rows.slice(hr + 1, hr + 40).some((r) => String(r[c.i] ?? '').trim() !== ''));
+    for (const c of cols) { if (c.t !== '' && c.t !== null) { const k = String(c.t); if (seen.has(k)) c.t = ''; else seen.add(k); } if (c.t === null) c.t = ''; }
+  }
+  function draw() {
+    dlg.innerHTML = '';
+    const rows = sheets[si].rows;
+    const sheetSel = sheets.length > 1 ? h('label', {}, h('span', {}, 'Aba da planilha'), h('select', { onchange: (e) => { si = +e.target.value; prepare(); draw(); } }, sheets.map((s, k) => h('option', { value: k, selected: k === si }, s.name)))) : null;
+    mnSel = h('select', {}, h('option', { value: 'ms' }, 'na matéria seca (padrão)'), h('option', { value: 'mn' }, 'na matéria natural'));
+    const tb = h('tbody');
+    for (const c of cols) {
+      const sample = rows.slice(hr + 1, hr + 6).map((r) => r[c.i]).filter((x) => String(x ?? '').trim() !== '').slice(0, 3).map((x) => { const n = numOf(x); return n === null ? String(x).slice(0, 22) : fmt(n, Math.abs(n) >= 100 ? 0 : 2); }).join(' · ');
+      const sel = h('select', { onchange: (e) => { const v = e.target.value; c.t = v === '' || v === 'nome' || v === 'rdp' || v === 'pendf' ? v : +v; } },
+        TAB_TARGETS.map(([v, l]) => h('option', { value: v, selected: String(c.t) === String(v) }, l)));
+      tb.append(h('tr', { class: c.t === '' ? 'muted' : '' }, h('td', {}, c.hd), h('td', { class: 'small muted' }, sample), h('td', {}, sel)));
+    }
+    const nRec = hr < 0 ? 0 : rows.slice(hr + 1).filter((r) => { const nc = cols.find((c) => c.t === 'nome'); return nc && String(r[nc.i] ?? '').trim(); }).length;
+    dlg.append(h('div', { class: 'fe' },
+      h('div', { class: 'fe-head' }, h('h2', {}, `Importar tabela: ${fileName}`), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+      hr < 0 ? h('p', { class: 'note warn' }, 'Não encontrei uma linha de cabeçalho com os nomes dos nutrientes (MS, PB, FDN, NDT…). A tabela precisa ter uma linha por alimento e uma coluna por nutriente.' + (sheets.length > 1 ? ' Experimente outra aba.' : ''))
+        : h('p', { class: 'note' }, `${nRec} alimento(s) encontrado(s). Confira a que campo do modelo corresponde cada coluna. As colunas reconhecidas já vêm marcadas; as outras ficam como "não usar".`),
+      h('div', { class: 'laudo-form' }, sheetSel, h('label', {}, h('span', {}, 'Os nutrientes estão'), mnSel)),
+      cols.length ? h('div', { class: 'scroll', style: 'max-height:50vh' }, h('table', { class: 'opt laudo' }, h('thead', {}, h('tr', {}, h('th', {}, 'Coluna do arquivo'), h('th', {}, 'Exemplos'), h('th', {}, 'Campo do modelo'))), tb)) : null,
+      h('div', { class: 'fe-btns' }, h('button', { onclick: close }, 'Cancelar'), h('button', { class: 'primary', disabled: hr < 0, onclick: next }, 'Continuar'))));
+  }
+  function next() {
+    if (!cols.some((c) => c.t === 'nome')) { alert('Indique a coluna com o nome do alimento.'); return; }
+    const opts = { mn: mnSel.value === 'mn' };
+    const recs = sheets[si].rows.slice(hr + 1).map((r) => tabRecord(r, cols, opts)).filter((r) => r.nome && Object.keys(r.g).length);
+    if (!recs.length) { alert('Nenhum alimento com valores numéricos.'); return; }
+    openImportList(fileName, 'Vêm da tabela as colunas marcadas. EM, ELm e ELg que faltarem são calculadas do NDT; o restante vem do alimento-base da última coluna.',
+      recs.map((r) => ({ nome: r.nome, ms: r.g[2], pb: r.g[3], ndt: r.g[13], fdn: r.g[11], base: tabBase(r), build: (b) => tabRow(r, b) })));
+  }
+  prepare(); draw();
+  if (!dlg.open) dlg.showModal();
+}
+// lista para escolher o que importar (comum a todos os formatos)
+function openImportList(fileName, note, items) {
+  const dlg = $('#laudo-dialog');
+  const close = () => dlg.close();
+  items.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).forEach((i) => { i.ok = false; });
   const have = new Set(USER_LIB.map((f) => nrm(f.name)));
   const search = h('input', { class: 'scen-search', placeholder: 'Buscar por nome…', oninput: () => draw() });
   const count = h('span', { class: 'note small' });
   const tb = h('tbody');
-  const n1 = (x, d = 1) => (typeof x === 'number' && isFinite(x) ? fmt(x, d) : '–');
+  const n1 = (x) => (typeof x === 'number' && isFinite(x) ? fmt(x, 1) : '–');
+  const go = h('button', { class: 'primary', onclick: () => {
+    let novos = 0, trocados = 0;
+    for (const it of items.filter((i) => i.ok)) {
+      const row = it.build(it.base);
+      const j = USER_LIB.findIndex((g) => nrm(g.name) === nrm(it.nome));
+      if (j >= 0) { USER_LIB[j] = { ...USER_LIB[j], row }; trocados++; } else { USER_LIB.push({ id: nextUserId(), name: it.nome, row }); novos++; }
+    }
+    saveUserLib(); refreshFeedList(); close();
+    libBrowse.q = '';
+    libBrowse.flash = `${novos} alimento(s) importado(s)` + (trocados ? ` e ${trocados} atualizado(s) (mesmo nome)` : '') + '. Confira a composição (clique no nome) antes de usar.';
+    openLibBrowser('usuario');
+  } }, 'Importar selecionados');
+  function upd() { const k = items.filter((i) => i.ok).length; count.textContent = `${k} de ${items.length} selecionado(s)`; go.disabled = !k; }
   function draw() {
-    const q = nrm(search.value);
-    tb.innerHTML = '';
+    const q = nrm(search.value); tb.innerHTML = '';
     for (const it of items) {
-      if (q && !nrm(it.f.nome).includes(q)) continue;
-      const v = it.f.v, ndt = v[2] > 0 ? v[2] : v[4];
-      const cb = h('input', { type: 'checkbox', checked: it.ok, onchange: (e) => { it.ok = e.target.checked; upd(); } });
+      if (q && !nrm(it.nome).includes(q)) continue;
       tb.append(h('tr', {},
-        h('td', {}, cb), h('td', {}, it.f.nome, have.has(nrm(it.f.nome)) ? h('span', { class: 'note small' }, ' · já na biblioteca') : null),
-        h('td', { class: 'n' }, n1(v[1])), h('td', { class: 'n' }, n1(v[6])), h('td', { class: 'n' }, n1(ndt)), h('td', { class: 'n' }, n1(v[11])),
+        h('td', {}, h('input', { type: 'checkbox', checked: it.ok, onchange: (e) => { it.ok = e.target.checked; upd(); } })),
+        h('td', {}, it.nome, have.has(nrm(it.nome)) ? h('span', { class: 'note small' }, ' · já na biblioteca (será atualizado)') : null),
+        h('td', { class: 'n' }, n1(it.ms)), h('td', { class: 'n' }, n1(it.pb)), h('td', { class: 'n' }, n1(it.ndt)), h('td', { class: 'n' }, n1(it.fdn)),
         h('td', { class: 'small muted' }, it.base ? it.base.name : 'nenhum (mineral/aditivo)')));
     }
     upd();
   }
-  function upd() { const k = items.filter((i) => i.ok).length; count.textContent = `${k} de ${items.length} selecionado(s)`; go.disabled = !k; }
-  const setAll = (val) => { const q = nrm(search.value); items.forEach((i) => { if (!q || nrm(i.f.nome).includes(q)) i.ok = val; }); draw(); };
-  const go = h('button', { class: 'primary', onclick: () => {
-    let novos = 0, trocados = 0;
-    for (const it of items.filter((i) => i.ok)) {
-      const { row } = rlmRow(it.f, it.base);
-      const j = USER_LIB.findIndex((g) => nrm(g.name) === nrm(it.f.nome));
-      if (j >= 0) { USER_LIB[j] = { ...USER_LIB[j], row }; trocados++; }
-      else { USER_LIB.push({ id: nextUserId(), name: it.f.nome, row }); novos++; }
-    }
-    saveUserLib(); refreshFeedList(); close();
-    renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal();
-    alert(`${novos} alimento(s) importado(s)` + (trocados ? ` e ${trocados} atualizado(s) (mesmo nome)` : '') + '. Confira cada um em Minha biblioteca (✎) antes de usar.');
-  } }, 'Importar selecionados');
+  const setAll = (val) => { const q = nrm(search.value); items.forEach((i) => { if (!q || nrm(i.nome).includes(q)) i.ok = val; }); draw(); };
   dlg.innerHTML = '';
   dlg.append(h('div', { class: 'fe' },
-    h('div', { class: 'fe-head' }, h('h2', {}, `Importar do RLM: ${fileName}`), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
-    h('p', { class: 'note' }, 'Vêm do RLM: MS, PB, NDT, EE, cinzas, FDN, amido, lignina, pef, frações e degradabilidade da proteína, PIDA, % de volumoso, aminoácidos, minerais, vitaminas e preço. A EM, a ELm e a ELg são calculadas do NDT, como na biblioteca NASEM. O que o RLM não tem (cinética dos carboidratos, açúcares, ácidos orgânicos) vem do alimento-base indicado na última coluna.'),
+    h('div', { class: 'fe-head' }, h('h2', {}, `Importar alimentos: ${fileName}`), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+    h('p', { class: 'note' }, note),
     h('div', { class: 'fe-btns', style: 'justify-content:flex-start' }, search, h('button', { onclick: () => setAll(true) }, 'Marcar todos'), h('button', { onclick: () => setAll(false) }, 'Desmarcar'), count),
     h('div', { class: 'scroll', style: 'max-height:55vh' }, h('table', { class: 'opt' },
       h('thead', {}, h('tr', {}, h('th', {}), h('th', {}, 'Alimento'), h('th', { class: 'n' }, 'MS'), h('th', { class: 'n' }, 'PB'), h('th', { class: 'n' }, 'NDT'), h('th', { class: 'n' }, 'FDN'), h('th', {}, 'Alimento-base'))), tb)),
     h('div', { class: 'fe-btns' }, h('button', { onclick: close }, 'Cancelar'), go)));
   draw();
+  if (!dlg.open) dlg.showModal();
+}
+async function importFile(file) {
+  const name = file.name, ext = (name.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
+  try {
+    if (ext === 'r3a') {
+      const feeds = readR3A(await file.arrayBuffer());
+      if (!feeds.length) throw new Error('vazio');
+      openImportList(name, 'Do RLM vêm MS, PB, NDT, EE, cinzas, FDN, amido, lignina, pef, frações e degradabilidade da proteína, PIDA, % de volumoso, aminoácidos, minerais, vitaminas e preço. EM, ELm e ELg são calculadas do NDT; o que o RLM não tem (cinética dos carboidratos, açúcares, ácidos orgânicos) vem do alimento-base.',
+        feeds.map((f) => ({ nome: f.nome, ms: f.v[1], pb: f.v[6], ndt: f.v[2] > 0 ? f.v[2] : f.v[4], fdn: f.v[11], base: rlmBase(f), build: (b) => rlmRow(f, b).row })));
+    } else if (ext === 'json') {
+      const d = JSON.parse(await file.text()); const list = Array.isArray(d) ? d : d.userLib;
+      if (!Array.isArray(list) || !list.length) throw new Error('sem alimentos');
+      mergeUserLib(list); libBrowse.flash = `${list.length} alimento(s) do arquivo ${name} na biblioteca.`; openLibBrowser('usuario');
+    } else if (ext === 'xlsx' || ext === 'xlsm') {
+      openTableImport(readXLSX(await file.arrayBuffer()), name);
+    } else if (ext === 'xls' || ext === 'ods') {
+      alert('Este formato de planilha não é lido diretamente. No Excel ou no LibreOffice, salve como .xlsx ou .csv e importe de novo.');
+    } else if (ext === 'pdf') {
+      alert('O app não lê PDF. Para laudo, copie o texto do PDF e use "Colar laudo de análise". Para tabelas, exporte para Excel ou CSV.');
+    } else {
+      const text = await file.text(), rows = readDelimited(text);
+      if (findHeaderRow(rows) >= 0) openTableImport([{ name, rows }], name);
+      else { openLaudo(); const ta = $('#laudo-dialog textarea'); if (ta) { ta.value = text; [...$('#laudo-dialog').querySelectorAll('button')].find((b) => b.textContent === 'Ler o laudo')?.click(); } }
+    }
+  } catch (e) { alert(`Não foi possível ler "${name}". Confira se o arquivo está no formato indicado.`); }
+}
+function openImportChooser() {
+  const dlg = $('#laudo-dialog');
+  const close = () => dlg.close();
+  const fileIn = h('input', { type: 'file', accept: '.r3a,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt,.json,.pdf', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importFile(f); } });
+  dlg.innerHTML = '';
+  dlg.append(h('div', { class: 'fe' },
+    h('div', { class: 'fe-head' }, h('h2', {}, 'Importar alimentos para a biblioteca do usuário'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
+    h('div', { class: 'imp-opts' },
+      h('label', { class: 'imp-opt' }, h('b', {}, 'Arquivo de outro programa ou tabela'),
+        h('span', {}, 'RLM 3.2 (.R3A) · planilhas Excel (.xlsx) ou CSV com uma linha por alimento: exportações do CNCPS/NDS, BR-Corte, CQBAL, tabelas de laboratório ou próprias · biblioteca ou cenário do BCNRM web (.json).'),
+        h('span', { class: 'note small' }, 'O app reconhece os cabeçalhos usuais em português e em inglês (MS/DM, PB/CP, FDN/NDF, NDT/TDN, amido/starch, minerais…) e mostra o mapeamento para conferir.'),
+        h('span', { class: 'btn primary' }, 'Escolher arquivo…'), fileIn),
+      h('button', { class: 'imp-opt', onclick: () => { close(); openLaudo(); } }, h('b', {}, 'Laudo de análise'),
+        h('span', {}, 'Cole o texto do laudo (PDF ou portal do laboratório) ou digite os valores. O resto da composição vem de um alimento-base.')))));
   dlg.showModal();
 }
-window.bcnrmAbrirRLM = openRLM;
+window.bcnrmImportar = importFile;
 
 // ------------------------------------------------------------------ navegar pelas bibliotecas (NASEM, planilha, minha)
-const libBrowse = { aba: 'nasem', q: '', tipo: '', sort: 'name', dir: 1, open: null };
+const libBrowse = { aba: 'nasem', q: '', tipo: '', sort: 'name', dir: 1, open: null, flash: '', back: false };
 const feedKind = (r) => ((r[1] || 0) >= 50 ? 'vol' : (r[9] || 0) >= 50 || (!(r[3] > 0) && !(r[13] > 0)) ? 'min' : 'conc');
 function openLibBrowser(aba) {
   if (aba) libBrowse.aba = aba;
   const dlg = $('#libs-dialog');
   const close = () => dlg.close();
-  const COLS = [['id', 'Nº', null], ['name', 'Alimento', null], [1, 'Vol.', '% MS'], [2, 'MS', '% MN'], [3, 'PB', '% MS'], [13, 'NDT', '% MS'], [11, 'FDN', '% MS'], [10, 'Amido', '% MS'], [8, 'EE', '% MS'], [0, 'Preço', '/t MN']];
-  const list = () => (libBrowse.aba === 'minha' ? USER_LIB : LIB.filter((f) => (libBrowse.aba === 'planilha') === !!f.user));
+  const COLS = [['id', 'Nº', null], ['name', 'Alimento', null], [1, 'Vol.', '% MS'], [2, 'MS', '% MN'], [3, 'PB', '% MS'], [13, 'NDT', '% MS'], [11, 'FDN', '% MS'], [10, 'Amido', '% MS'], [8, 'EE', '% MS'], [0, 'Preço', 'R$/t MN']];
+  // a biblioteca do usuário junta os alimentos da planilha (só leitura) e os criados ou importados no app
+  const userList = () => [...LIB.filter((f) => f.user).map((f) => ({ ...f, origem: 'planilha' })), ...USER_LIB.map((f) => ({ ...f, origem: 'app' }))];
+  const list = () => (libBrowse.aba === 'usuario' ? userList() : LIB.filter((f) => !f.user));
+  const flash = h('p', { class: 'note small lb-flash' }, libBrowse.flash); libBrowse.flash = '';
   function useInDiet(f) {
     if (state.diet.length >= DIET_ROWS) { alert(`A dieta já tem ${DIET_ROWS} alimentos.`); return; }
     state.diet.push({ id: f.id, name: f.name, pct: 0, comp: f.row.slice() }); optResult = null; renderDiet(); update();
     flash.textContent = `"${f.name}" entrou na dieta com 0%. Ajuste a % na tabela da dieta.`;
   }
-  function copyToMine(f) {
-    close();
+  function copyToUser(f) {
+    close(); libBrowse.back = true;
     openFeedEditor({ mode: 'new', from: { row: f.row } });
     setTimeout(() => { const n = $('#feed-dialog .fe-name'); if (n) { n.value = f.name + ' (cópia)'; n.dispatchEvent(new Event('input')); } }, 0);
   }
@@ -16471,7 +16717,6 @@ function openLibBrowser(aba) {
     return h('div', { class: 'lb-detail' }, FEED_GROUPS.map(([g, fields]) => h('div', {}, h('b', {}, g),
       h('table', {}, h('tbody', {}, fields.map(([j, l, u]) => h('tr', {}, h('td', {}, l), h('td', { class: 'n' }, typeof r[j] === 'number' ? fmt(r[j], Math.abs(r[j]) >= 100 ? 0 : 2) : '–'), h('td', { class: 'u' }, j === 0 ? 'R$/t MN' : u))))))));
   }
-  const flash = h('p', { class: 'note small lb-flash' });
   const body = h('div');
   function draw() {
     const q = nrm(libBrowse.q);
@@ -16484,42 +16729,51 @@ function openLibBrowser(aba) {
     body.innerHTML = '';
     const tb = h('tbody');
     for (const f of rows) {
-      const isOpen = libBrowse.open === `${libBrowse.aba}:${f.id}`;
+      const key = `${libBrowse.aba}:${f.id}`, isOpen = libBrowse.open === key;
+      const acts = [h('button', { class: 'ed', title: 'Usar na dieta', onclick: () => useInDiet(f) }, '+')];
+      if (f.origem === 'app') acts.push(
+        h('button', { class: 'ed', title: 'Editar', onclick: () => { close(); libBrowse.back = true; openFeedEditor({ mode: 'lib', id: f.id }); } }, '✎'),
+        h('button', { class: 'x', title: 'Excluir', onclick: () => {
+          if (!confirm(`Excluir "${f.name}" da biblioteca do usuário? Dietas que já usam o alimento mantêm a composição.`)) return;
+          USER_LIB = USER_LIB.filter((g) => g.id !== f.id); saveUserLib(); refreshFeedList(); draw(); refreshTabs();
+        } }, '×'));
+      else acts.push(h('button', { class: 'ed', title: 'Copiar para a biblioteca do usuário (para editar)', onclick: () => copyToUser(f) }, '⧉'));
       tb.append(h('tr', { class: isOpen ? 'open' : '' },
         COLS.map(([c]) => c === 'id' ? h('td', { class: 'n muted' }, String(f.id))
-          : c === 'name' ? h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); libBrowse.open = isOpen ? null : `${libBrowse.aba}:${f.id}`; draw(); } }, (isOpen ? '▾ ' : '▸ ') + f.name))
+          : c === 'name' ? h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); libBrowse.open = isOpen ? null : key; draw(); } }, (isOpen ? '▾ ' : '▸ ') + f.name),
+            f.origem === 'planilha' ? h('span', { class: 'lb-tag', title: 'Da User Library da planilha original: só leitura; use ⧉ para uma cópia editável' }, 'planilha') : null)
           : h('td', { class: 'n' }, typeof f.row[c] === 'number' ? fmt(f.row[c], c === 0 ? 0 : 1) : '–')),
-        h('td', { class: 'acts' },
-          h('button', { class: 'ed', title: 'Usar na dieta', onclick: () => useInDiet(f) }, '+'),
-          libBrowse.aba === 'minha'
-            ? h('button', { class: 'ed', title: 'Editar', onclick: () => { close(); openFeedEditor({ mode: 'lib', id: f.id }); } }, '✎')
-            : h('button', { class: 'ed', title: 'Copiar para minha biblioteca (para editar)', onclick: () => copyToMine(f) }, '⧉'))));
+        h('td', { class: 'acts' }, acts)));
       if (isOpen) tb.append(h('tr', { class: 'lb-open' }, h('td', { colspan: COLS.length + 1 }, detail(f))));
     }
     body.append(
       rows.length ? h('div', { class: 'scroll lb-scroll' }, h('table', { class: 'opt lb' },
         h('thead', {}, h('tr', {}, COLS.map(([c, l, u]) => h('th', { class: c === 'name' ? '' : 'n', title: 'Ordenar', onclick: () => { libBrowse.dir = libBrowse.sort === c ? -libBrowse.dir : 1; libBrowse.sort = c; draw(); } },
           l + (libBrowse.sort === c ? (libBrowse.dir > 0 ? ' ▴' : ' ▾') : ''), u ? h('div', { class: 'u' }, u) : null)), h('th', {}))), tb))
-        : h('p', { class: 'note' }, libBrowse.aba === 'minha' && !USER_LIB.length ? 'Você ainda não criou alimentos. Use "Gerenciar" para criar um, importar um laudo ou uma biblioteca do RLM.' : 'Nenhum alimento com esse filtro.'),
-      h('p', { class: 'note small' }, `${rows.length} de ${list().length} alimentos. Valores na MS (a MS em % da matéria natural). Clique no nome para ver a composição completa e nos títulos para ordenar.`));
-    tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.aba === libBrowse.aba));
-    manage.hidden = libBrowse.aba !== 'minha';
+        : h('p', { class: 'note' }, 'Nenhum alimento com esse filtro.'),
+      h('p', { class: 'note small' }, `${rows.length} de ${list().length} alimentos. Valores na MS (a MS em % da matéria natural). Clique no nome para ver a composição completa e nos títulos para ordenar.` +
+        (libBrowse.aba === 'usuario' ? ' Os marcados "planilha" vêm da planilha original e são só de leitura; os demais foram criados ou importados neste aparelho e vão junto quando você salva um cenário.' : '')));
+    userBtns.hidden = libBrowse.aba !== 'usuario';
   }
-  const n = (a) => (a === 'minha' ? USER_LIB.length : LIB.filter((f) => (a === 'planilha') === !!f.user).length);
-  const tabs = h('div', { class: 'lb-tabs' }, [['nasem', 'Padrão (NASEM)'], ['planilha', 'Usuário (planilha)'], ['minha', 'Minha biblioteca']].map(([a, t]) =>
-    h('button', { 'data-aba': a, onclick: () => { libBrowse.aba = a; libBrowse.open = null; draw(); } }, `${t} · ${n(a)}`)));
-  const manage = h('button', { onclick: () => { close(); renderLibManager.force = true; renderLibManager(); renderLibManager.force = false; $('#lib-dialog').showModal(); } }, 'Gerenciar: criar, importar laudo ou RLM, exportar');
+  const tabs = h('div', { class: 'lb-tabs' });
+  function refreshTabs() {
+    tabs.innerHTML = '';
+    for (const [a, t, n] of [['nasem', 'Padrão (NASEM)', LIB.filter((f) => !f.user).length], ['usuario', 'Biblioteca do usuário', userList().length]])
+      tabs.append(h('button', { class: libBrowse.aba === a ? 'on' : '', onclick: () => { libBrowse.aba = a; libBrowse.open = null; refreshTabs(); draw(); } }, `${t} · ${n}`));
+  }
+  const userBtns = h('span', { class: 'lb-btns' },
+    h('button', { onclick: () => { close(); libBrowse.back = true; openFeedEditor({ mode: 'new', from: null }); } }, 'Novo alimento'),
+    h('button', { class: 'primary', onclick: () => { close(); openImportChooser(); } }, 'Importar…'),
+    h('button', { title: 'Baixa os alimentos criados ou importados (.json), para levar a outro aparelho', onclick: () => { const blob = new Blob([JSON.stringify(USER_LIB, null, 1)], { type: 'application/json' }); h('a', { href: URL.createObjectURL(blob), download: 'biblioteca-do-usuario-bcnrm.json' }).click(); } }, 'Exportar'));
   const search = h('input', { class: 'scen-search', placeholder: 'Buscar por nome ou número…', value: libBrowse.q, oninput: (e) => { libBrowse.q = e.target.value; draw(); } });
   const tipo = h('select', { class: 'scen-search', onchange: (e) => { libBrowse.tipo = e.target.value; draw(); } },
     [['', 'Todos os tipos'], ['vol', 'Volumosos'], ['conc', 'Concentrados'], ['min', 'Minerais e aditivos']].map(([v, t]) => h('option', { value: v, selected: libBrowse.tipo === v }, t)));
   dlg.innerHTML = '';
   dlg.append(h('div', { class: 'fe' },
     h('div', { class: 'fe-head' }, h('h2', {}, 'Bibliotecas de alimentos'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
-    tabs,
-    h('div', { class: 'lb-bar' }, search, tipo, manage),
-    flash, body));
-  draw();
-  dlg.showModal();
+    tabs, h('div', { class: 'lb-bar' }, search, tipo, userBtns), flash, body));
+  refreshTabs(); draw();
+  if (!dlg.open) dlg.showModal();
   search.focus();
 }
 
@@ -17030,7 +17284,7 @@ function openFeedEditor(ctx) {
   const dlg = $('#feed-dialog');
   let src, title;
   if (ctx.mode === 'diet') { src = state.diet[ctx.index]; title = 'Alimento da dieta'; }
-  else if (ctx.mode === 'lib') { src = USER_LIB.find((f) => f.id === ctx.id); title = 'Minha biblioteca'; }
+  else if (ctx.mode === 'lib') { src = USER_LIB.find((f) => f.id === ctx.id); title = 'Biblioteca do usuário'; }
   else { src = { id: null, name: 'Novo alimento', comp: (ctx.from ? ctx.from.row : new Array(55).fill(0)).slice() }; title = 'Novo alimento'; }
   const comp = (src.comp || src.row).map((v) => (typeof v === 'number' ? v : null));
   let name = src.name;
@@ -17074,7 +17328,7 @@ function openFeedEditor(ctx) {
       const f = state.diet[ctx.index];
       Object.assign(f, { id, name, comp: comp.slice(), edited: false });
       optResult = null; close(); renderDiet(); update(); renderLibManager();
-    } }, 'Salvar como novo na minha biblioteca'));
+    } }, 'Salvar como novo na biblioteca do usuário'));
   } else {
     buttons.push(h('button', { class: 'primary', onclick: () => {
       if (ctx.mode === 'new') USER_LIB.push({ id: nextUserId(), name, row: comp.slice() });
@@ -17097,43 +17351,8 @@ function openFeedEditor(ctx) {
 }
 
 // ------------------------------------------------------------------ gerenciador da minha biblioteca
-function renderLibManager() {
-  const dlg = $('#lib-dialog');
-  if (!dlg.open && !renderLibManager.force) return;
-  dlg.innerHTML = '';
-  const close = () => dlg.close();
-  const fromIn = h('input', { class: 'feed', list: 'feedlist', placeholder: 'partir de um alimento existente (opcional)' });
-  const rows = USER_LIB.map((f) => h('tr', {},
-    h('td', {}, String(f.id)), h('td', {}, f.name),
-    h('td', { class: 'n' }, fmt(f.row[0], 0)), h('td', { class: 'n' }, fmt(f.row[2], 1)), h('td', { class: 'n' }, fmt(f.row[3], 1)), h('td', { class: 'n' }, fmt(f.row[11], 1)), h('td', { class: 'n' }, fmt(f.row[13], 1)),
-    h('td', { class: 'acts' },
-      h('button', { class: 'ed', title: 'Editar', onclick: () => openFeedEditor({ mode: 'lib', id: f.id }) }, '✎'),
-      h('button', { class: 'ed', title: 'Usar na dieta', onclick: () => {
-        if (state.diet.length >= DIET_ROWS) return;
-        state.diet.push({ id: f.id, name: f.name, pct: 0, comp: f.row.slice() }); optResult = null; renderDiet(); update(); close();
-      } }, '+'),
-      h('button', { class: 'x', title: 'Excluir', onclick: () => {
-        if (!confirm(`Excluir "${f.name}" da sua biblioteca? Dietas que já usam o alimento mantêm a composição.`)) return;
-        USER_LIB = USER_LIB.filter((g) => g.id !== f.id); saveUserLib(); refreshFeedList(); renderLibManager();
-      } }, '×'))));
-  const fileIn = h('input', { type: 'file', accept: '.json', hidden: true, onchange: async (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    try { const d = JSON.parse(await file.text()); mergeUserLib(Array.isArray(d) ? d : d.userLib); renderLibManager(); } catch (_) { alert('Arquivo inválido.'); }
-  } });
-  dlg.append(h('div', { class: 'fe' },
-    h('div', { class: 'fe-head' }, h('h2', {}, 'Minha biblioteca de alimentos'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
-    h('p', { class: 'note' }, 'Alimentos criados por você ficam guardados neste navegador e vão junto quando você salva um cenário. Para levar a biblioteca a outro computador, use Exportar e Importar.'),
-    USER_LIB.length ? h('div', { class: 'scroll' }, h('table', { class: 'opt' },
-      h('thead', {}, h('tr', {}, h('th', {}, 'ID'), h('th', {}, 'Alimento'), h('th', { class: 'n' }, '$/t MN'), h('th', { class: 'n' }, 'MS %'), h('th', { class: 'n' }, 'PB'), h('th', { class: 'n' }, 'FDN'), h('th', { class: 'n' }, 'NDT'), h('th', {}))),
-      h('tbody', {}, rows))) : h('p', {}, h('i', {}, 'Nenhum alimento ainda.')),
-    h('div', { class: 'fe-btns' },
-      fromIn,
-      h('button', { class: 'primary', onclick: () => { const L = findFeed(parseFloat(fromIn.value)); openFeedEditor({ mode: 'new', from: L ? { row: L.row || L.comp } : null }); } }, 'Novo alimento'),
-      h('button', { onclick: () => { close(); openLaudo(); } }, 'Importar laudo'),
-      h('label', { class: 'btn', title: 'Biblioteca de alimentos do RLM 3.2 (arquivo .R3A)' }, 'Importar do RLM', h('input', { type: 'file', accept: '.r3a,.R3A', hidden: true, onchange: async (e) => { const fl = e.target.files[0]; e.target.value = ''; if (!fl) return; close(); openRLM(await fl.arrayBuffer(), fl.name); } })),
-      h('button', { onclick: () => { const blob = new Blob([JSON.stringify(USER_LIB, null, 1)], { type: 'application/json' }); h('a', { href: URL.createObjectURL(blob), download: 'minha-biblioteca-bcnrm.json' }).click(); } }, 'Exportar'),
-      h('label', { class: 'btn' }, 'Importar', fileIn))));
-}
+// depois de salvar um alimento no editor, volta para a tela de bibliotecas se ela foi a origem
+function renderLibManager() { if (libBrowse.back) { libBrowse.back = false; openLibBrowser('usuario'); } }
 
 // ------------------------------------------------------------------ ciclo
 let pending = false;
