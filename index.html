@@ -119,6 +119,10 @@ dialog::backdrop { background: rgba(20, 30, 22, .35); }
 .lb-bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .lb-tag { margin-left: 6px; font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
     .lb-tag.br { background: #e6f0e9; color: #2f6b45; }
+    .aditivos { grid-column: 1 / -1; padding: 4px 0 6px; }
+    .aditivos .lbl { margin-bottom: 4px; }
+    .adt-list { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+    .aditivos p.note { margin: 6px 0 0; }
 .imp-opts { display: grid; gap: 10px; } .imp-opt { display: grid; gap: 4px; text-align: left; font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink); }
 .imp-opt:hover { border-color: var(--accent); } .imp-opt .btn { justify-self: start; margin-top: 4px; background: var(--accent); color: #fff; border-radius: 8px; padding: 5px 12px; font-weight: 600; }
 .lb-scroll { max-height: 58vh; } table.lb th { cursor: pointer; user-select: none; white-space: nowrap; position: sticky; top: 0; background: #fff; } table.lb th .u { font-weight: 400; font-size: 10px; color: var(--muted); }
@@ -15238,15 +15242,15 @@ const BR_LIB = [
 {"id":20076,"name":"NBCC 200 (INTEGRAL)","fonte":"Tortuga2009","row":[2120,0,99,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,14,4.5,2.5,0,9.2,3.9,4.2,90,675,44,378,375,6.75,1820,0.16,0,275]},
 {"id":20077,"name":"NBCC INTEGRAL 300","fonte":"Tortuga2009","row":[1700,0,97,30,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,16,2,1.5,0,2.5,5,2.5,30,300,20,200,400,4,1000,0.061,0.008,250]},
 {"id":20078,"name":"NC BV NUTRON TMR 400/25 CR L","fonte":"Tortuga2009","row":[1650,0,99,18,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12,1.5,1.25,0,0,5,2,18.75,312,18.75,0,625,5,1500,0.0625,0.0078,260]},
-{"id":20079,"name":"NC L&V DANTE","fonte":"Tortuga2009","row":[0,0,99,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4.54,3.49,3.09,0,0,21.8,7.04,82,1871,130,1000,3670,26,5564,0.4,0,0]},
+{"id":20079,"name":"Núcleo confinamento D","fonte":"Tortuga2009","row":[0,0,99,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4.54,3.49,3.09,0,0,21.8,7.04,82,1871,130,1000,3670,26,5564,0.4,0,0]},
 {"id":20080,"name":"NC NOVO BOVIGOLD INDUSTRIAL","fonte":"Tortuga2009","row":[0,0,97,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20.2,15.2,0.9,0,0,0,4,65,2750,132,1500,9100,80,11900,2,0.25,6250]},
 {"id":20081,"name":"NCT 200 M + V","fonte":"Tortuga2009","row":[1860,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17.2632,2.6316,3.1579,3,4.7368,7.3684,4.2105,31.5789,631.5789,26.3158,621.0526,842.1053,10.5263,2105.2632,0.1316,0,0]},
 {"id":20082,"name":"NCT180 VM","fonte":"Tortuga2009","row":[2115,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19.3878,2.8061,3.4184,4.5,4.5918,9.1837,5.6122,28.0612,714.2857,28.0612,650,1020.4082,10.2041,2551.0204,0.1429,0,0]},
 {"id":20083,"name":"NCT200S","fonte":"Tortuga2009","row":[2000,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,2.5,3.25,2,6,8.5,5,25,600,37.5,500,1000,7.5,2500,0.15,0,0]},
 {"id":20084,"name":"Novo Bovigold Plus","fonte":"BIBLIOTECA RLM","row":[2000,0,98,0,0,0,0,0,0,95,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,6,2,10.9,3.5,7,2,15,700,40,700,1600,19,2500,0.2,0.05,1500]},
-{"id":20085,"name":"Núcleo Agroávila 2012","fonte":"Tortuga2009","row":[1092.81,0,99.0425,66.7513,0,0,0,0,0.1244,100,0,0,0,2.6744,0.0967,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13.6479,0.5721,1.9,12.8599,7.011,4.5954,2.0811,5.3008,355.9078,12.8733,76.658,757.2507,5.3008,1060.1509,0,0,0]},
+{"id":20085,"name":"Núcleo confinamento C (2012)","fonte":"Tortuga2009","row":[1092.81,0,99.0425,66.7513,0,0,0,0,0.1244,100,0,0,0,2.6744,0.0967,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13.6479,0.5721,1.9,12.8599,7.011,4.5954,2.0811,5.3008,355.9078,12.8733,76.658,757.2507,5.3008,1060.1509,0,0,0]},
 {"id":20086,"name":"NÚCLEO CALIFÓRNIA","fonte":"Tortuga2009","row":[1600,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19,2.5,2.1,0,2,7.2,3.6,43,430,29.6,0,576,6.3,1440,0.048,0.0065,200]},
-{"id":20087,"name":"Núcleo Conf. Merola 2015","fonte":"Tortuga2009","row":[5043.74,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4.6327,3.5612,3.1531,34.0102,0,21.7449,7.4898,83.6735,1909.1837,132.6531,1020.4082,3744.898,26.5306,5677.551,301.0204,0,0]},
+{"id":20087,"name":"Núcleo confinamento B (2015)","fonte":"Tortuga2009","row":[5043.74,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4.6327,3.5612,3.1531,34.0102,0,21.7449,7.4898,83.6735,1909.1837,132.6531,1020.4082,3744.898,26.5306,5677.551,301.0204,0,0]},
 {"id":20088,"name":"Núcleo Conf. Tortuga 250 (NCT250)","fonte":"Tortuga2009","row":[2000,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,19.4737,2.1053,2.6316,10.53,3.6842,6.8421,4.2105,21.0526,526.3158,21.0526,0,842.1053,8.4211,1789.4737,0.1053,0,0]},
 {"id":20089,"name":"NÚCLEO CONF. TORTUGA 80","fonte":"Tortuga2009","row":[0,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8.421,8.42,0,0,0,8.42,84.21,1736,84.21,0,3157,23.15,7894,0.242,0.0368,1263]},
 {"id":20090,"name":"NÚCLEO CONFINAMENTO 35","fonte":"Tortuga2009","row":[0,0,99,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10,0,0,0,25,288,4800,288,0,9600,80,24000,96,120,4000]},
@@ -15262,14 +15266,13 @@ const BR_LIB = [
 {"id":20100,"name":"Núcleo Confinamento Tortuga 400","fonte":"Tortuga2009","row":[0,0,95,82.03,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18.69,1.663,1.663,0,0,3.85,1.684,16.67,343.89,16.63,0,625,4.57,1563,47.93,7.29,250]},
 {"id":20101,"name":"Núcleo Crescimento M","fonte":"Tortuga2009","row":[2436,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17.9,13.1,0,0,0,0,1.8,82,2283,11.2,2686,1940,22,5417,0,0,0]},
 {"id":20102,"name":"Núcleo mineral confinamento (fazenda)","fonte":"Tortuga2009","row":[0,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.94,0.64,3.09,0,7.5,21.31,7.34,82,1871,130,0,3670,26,5564,295,0,0]},
-{"id":20103,"name":"Núcleo Henrique Cenci 2012","fonte":"Tortuga2009","row":[1500,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0.67,0,0,1.3,10,0.37,32,338,16,0,780,12,1180,0.04,0,187]},
+{"id":20103,"name":"Núcleo confinamento A (2012)","fonte":"Tortuga2009","row":[1500,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0.67,0,0,1.3,10,0.37,32,338,16,0,780,12,1180,0.04,0,187]},
 {"id":20104,"name":"NÚCLEO INTEGRAL CONFINAMENTO LEVEDURAS","fonte":"Tortuga2009","row":[0,0,98,56.35,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9.5,1.8,2.5,0,1.5,7,4.5,7,500,25,535,1000,5.4,2000,0.14,0,0]},
 {"id":20105,"name":"Núcleo Nutroeste MV","fonte":"Tortuga2009","row":[1784,0,95,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,220,25,4.7,6.5,4.5,6.5,4,15,410,25,700,830,13,1250,0.1,0.012,230]},
 {"id":20106,"name":"Núcleo Pasto Bom","fonte":"Tortuga2009","row":[1158,100,98,15.1571,42.4335,6.3083,0,0,2.7571,100,0,66.5991,5.0274,57.3184,2.0723,1.2198,0.654,32.4025,3.0773,30,30,3,80.8,75,75,41,0.4289,0.1516,0.4289,0.8321,0.4289,0.1016,0,0.5305,0,0.4289,0.6821,0.5805,15,3,0.25,20,2.205,12.35,0.8,30,500,30,254.6769,1000,8,1700,0,0,0]},
 {"id":20107,"name":"NÚCLEO PROJETA 110418","fonte":"Tortuga2009","row":[0,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12.1429,0,0,0,0,0,22.1429,83.6735,3775.5102,192.8571,0,4382.6531,106.1224,14571.4286,0.7449,0.0765,16989.7959]},
 {"id":20108,"name":"NÚCLEO PROJETA 110609 PROJETA","fonte":"Tortuga2009","row":[0,0,100,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,13.1,0,0,0,0,0,21.7,81,3700,189,0,4295,103,14208,0.73,0.075,16663]},
 {"id":20109,"name":"NUTRIGOLD NÚCLEO","fonte":"Tortuga2009","row":[0,0,97,93.3,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5.5,4,0.8,0,0,10,2,30,400,30,500,1050,10,2706,0,0,0]},
-{"id":20110,"name":"Óleo Vegetal (soja)","fonte":"Tortuga2009","row":[0,0,99.5,0,0,0,0,0,100,0,0,0,0,184,6.6523,4.9778,3.6877,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
 {"id":20111,"name":"Optigen","fonte":"Tortuga2009","row":[3500,0,98,256,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},
 {"id":20112,"name":"Palhada de Cana","fonte":"Tortuga2009","row":[150,100,92,3.13,35.1833,10.4398,0,0,1.05,4.36,4.5904,76.6,5.96,49.76,1.799,0.9592,0.4125,50,0.492,20,20,5,72.6,75,75,54.38,0.5445,0.104,0.2318,0.3304,0.278,0.0578,0,0.2141,0,0.174,0.0578,0.2141,0.38,0.1901,0.15,0.13,0.48,0.06,0.3467,0.3,21.9267,0,383,129.8667,0.03,14.9353,0,0,0]},
 {"id":20113,"name":"Polpa cítrica fresca","fonte":"Tortuga2009","row":[0,0,21,6.5,41.056,5.63,0,0,3.8,3.8,1.0666,23,2.3452,78,2.82,1.8814,1.2443,39.73,1.5265,50,50,9,66.2,75,75,50,0.3059,0.1291,0.1858,0.3183,0.2072,0.0449,0,0.1934,0,0.2189,0.076,0.3107,1.8,0.1,0.12,0.116,0.8,0.01,0.05,0.185,6.3992,0,360,9.9171,0,12.0896,0,0,0]},
@@ -15305,7 +15308,6 @@ const BR_LIB = [
 {"id":20143,"name":"Silagem de sorgo 62%NDT30%MS","fonte":"Tortuga2009","row":[60,100,30,8,3.8429,8.9479,0.2045,0,1.43,4,5.0108,55,6.3114,60,2.1692,1.3097,0.7361,35,2.5815,20,20,5,56.1,75,75,100,0.2604,0.092,0.2604,0.5051,0.2604,0.0616,0,0.322,0,0.2604,0.414,0.3524,0.3,0.16,0.25,0,1.3,0.01,0.12,0.27,4.75,0,180,43.3404,0,20.8333,175.4,0,0]},
 {"id":20144,"name":"Silagem de sorgo 64%NDT32%MS","fonte":"Tortuga2009","row":[62,100,32,8,3.8429,8.9479,0.2499,0,1.43,4,6.1219,48,5.5081,64,2.3138,1.4412,0.8552,35,2.5815,20,20,5,56.1,75,75,100,0.2604,0.092,0.2604,0.5051,0.2604,0.0616,0,0.322,0,0.2604,0.414,0.3524,0.3,0.16,0.25,0,1.3,0.01,0.12,0.27,4.75,0,180,43.3404,0,20.8333,175.4,0,0]},
 {"id":20145,"name":"Silagem de sorgo forrageiro","fonte":"Tortuga2009","row":[76.23,100,23,7.8,3.8429,8.9479,0.1827,0,1.6,3.8,4.4759,58.6,6.7245,59,2.1331,1.2763,0.7057,23.89,2.5815,20,20,5,56.1,75,75,100,0.2604,0.092,0.2604,0.5051,0.2604,0.0616,0,0.322,0,0.2604,0.414,0.3524,0.27,0.14,0.28,0.13,1.72,0.01,0.12,0.3,9.2,68.5,383,49,0.03,32,175.4,0,0]},
-{"id":20146,"name":"Sorgo Moído Fabrica","fonte":"Tortuga2009","row":[225,0,88,10,19.497,8.6593,0.0884,0,3.1,2.1,62.9051,18,2.8703,80,2.8923,1.9421,1.2967,60,5.1496,10,10,5,85.5,75,75,50,0.823,0.1571,0.3504,0.4994,0.4202,0.0873,0,0.3236,0,0.2631,0.0873,0.3236,0.03,0.3,0.18,0.3194,0.45,0.01,0.1,0.65,4.9518,0.069,30,20.1059,0.227,19.9019,0.05,0,12]},
 {"id":20147,"name":"Sorgo moído","fonte":"Tortuga2009","row":[225,0,88,10,19.497,8.6593,0.0884,0,3.1,2.1,62.9051,18,2.8703,80,2.8923,1.9421,1.2967,60,5.1496,10,10,5,85.5,75,75,50,0.823,0.1571,0.3504,0.4994,0.4202,0.0873,0,0.3236,0,0.2631,0.0873,0.3236,0.03,0.3,0.18,0.3194,0.45,0.01,0.1,0.65,4.9518,0.069,30,20.1059,0.227,19.9019,0.05,0,12]},
 {"id":20148,"name":"Torta de Algodão Gorda","fonte":"Tortuga2009","row":[430,0,93,28.42,21.0825,3.0856,0.2096,0,9,4.75,8.3474,49,5.9468,70,2.5308,1.6335,1.027,35,3.8589,15,15,5,84.4,75,75,60,0.16,0.1811,0.2365,0.9435,0.1451,0.0985,0,0.3209,0,0.2462,0.0325,0.3297,0.2,0.75,0.4,0.1478,0.8,0.03,0.2,0.5135,2.6309,0.03,102.27,7.585,0.6088,20.4872,1,0,25]},
 {"id":20149,"name":"Ultraphós Recria","fonte":"BIBLIOTECA RLM","row":[2344,0,98,0,0,0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,7,0,0,0,9.75,1,50,1200,65,0,1200,12,3200,0,0,0]},
@@ -15530,7 +15532,7 @@ function refreshFeedList() {
   if (!dl) return;
   dl.innerHTML = '';
   for (const f of USER_LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, 'biblioteca do usuário'));
-  for (const f of LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, f.br ? 'biblioteca do usuário (padrão BR)' : f.user ? 'biblioteca do usuário (planilha)' : 'NASEM (padrão)'));
+  for (const f of LIB) dl.append(h('option', { value: `${f.id} · ${f.name}` }, f.br ? 'biblioteca personalizada' : f.user ? 'biblioteca do usuário (planilha)' : 'NASEM (padrão)'));
 }
 
 // ------------------------------------------------------------------ esquema das entradas (aba Inputs, coluna D)
@@ -15576,7 +15578,7 @@ const SECTIONS = [
     ['D40', '% Prime', 'num'], ['D41', '% Choice+', 'num'], ['D42', '% Choice', 'num'], ['D43', '% Choice−', 'num'], ['D44', '% Select', 'num'],
   ], outputs: [['F45', 'EBF previsto', '% PCVZ'], ['D46', 'PCVZ previsto', 'E46'], ['D47', 'Peso adulto previsto (25% EBF)', 'E47']] },
   { id: 'manejo', title: 'Manejo e pastejo', fields: [
-    ['D55', 'Aditivo', opt({ 1: 'Nenhum', 2: 'Monensina', 3: 'Lasalocida' })],
+    ['D55', 'Ionóforo (modelado pelo NASEM)', opt({ 1: 'Nenhum', 2: 'Monensina', 3: 'Lasalocida' })],
     ['D56', 'Implante', opt({ 1: 'Não', 2: 'Sim' })],
     ['D57', 'Área de pastejo por animal', 'num', 'E57'],
     ['D58', 'Dias de pastejo', 'num', 'days'],
@@ -15630,7 +15632,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null, compra: null, compraCab: null, juros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+  return { aditivos: [], meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null, compra: null, compraCab: null, juros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15658,6 +15660,30 @@ function unitFor(u) {
   const v = get('Inputs', u);
   return typeof v === 'string' && !v.startsWith('#') ? v : '';
 }
+// aditivos zootécnicos que o NASEM não modela (o modelo só ajusta EM e CMS para monensina e lasalocida)
+const ADITIVOS = [
+  ['narasina', 'Narasina', 'ionóforo'], ['salinomicina', 'Salinomicina', 'ionóforo'], ['flavomicina', 'Flavomicina', 'não ionóforo'],
+  ['leveduras', 'Leveduras', 'probiótico'], ['eubioticos', 'Eubióticos / óleos essenciais', 'fitogênico'], ['enzimas', 'Enzimas exógenas', 'enzima'],
+];
+const aditivosTxt = () => (state.aditivos || []).map((k) => ADITIVOS.find((a) => a[0] === k)?.[1]).filter(Boolean).join(', ');
+function aditivosBox() {
+  const box = h('div', { class: 'aditivos' });
+  const draw = () => {
+    box.innerHTML = '';
+    const sel = new Set(state.aditivos || []);
+    box.append(h('div', { class: 'lbl' }, 'Outros aditivos zootécnicos (não modelados)'),
+      h('div', { class: 'adt-list' }, ADITIVOS.map(([k, t, g]) => h('label', { class: 'chk', title: g }, h('input', { type: 'checkbox', checked: sel.has(k), onchange: (e) => {
+        state.aditivos = ADITIVOS.map((a) => a[0]).filter((x) => (x === k ? e.target.checked : sel.has(x))); save(); draw();
+      } }), ' ' + t))));
+    if (sel.size) {
+      const ion = ['narasina', 'salinomicina'].filter((x) => sel.has(x)).length + ([2, 3].includes(+state.inputs.D55) ? 1 : 0);
+      box.append(h('p', { class: 'note small' }, 'O NASEM não tem equações para estes aditivos: energia, proteína e desempenho previstos não mudam. Se quiser considerar o efeito no consumo, ajuste o "Consumo de MS" da dieta manualmente.'));
+      if (ion > 1) box.append(h('p', { class: 'note small warn' }, 'Mais de um ionóforo marcado: normalmente se usa um só.'));
+    }
+  };
+  draw(); aditivosBox.redraw = draw;
+  return box;
+}
 function renderInputs() {
   const root = $('#inputs');
   root.innerHTML = '';
@@ -15666,7 +15692,7 @@ function renderInputs() {
     for (const [a1, label, type, unit] of s.fields) {
       let ctl;
       if (Array.isArray(type)) {
-        ctl = h('select', { 'data-a1': a1, onchange: (e) => { state.inputs[a1] = +e.target.value; update(); } },
+        ctl = h('select', { 'data-a1': a1, onchange: (e) => { state.inputs[a1] = +e.target.value; update(); if (a1 === 'D55') aditivosBox.redraw?.(); } },
           type.map((o) => h('option', { value: o.v, selected: +state.inputs[a1] === o.v }, o.t)));
       } else {
         ctl = h('input', { type: 'number', step: 'any', 'data-a1': a1, value: state.inputs[a1] ?? '',
@@ -15680,6 +15706,7 @@ function renderInputs() {
       for (const [a1, label, unit] of s.outputs) out.append(h('div', {}, label + ': ', h('b', { 'data-out': a1, 'data-unit': unit }, '')));
       body.append(out);
     }
+    if (s.id === 'manejo') body.insertBefore(aditivosBox(), body.children[1] || null);
     const det = h('details', { open: !s.collapsed }, h('summary', {}, s.title), body);
     root.append(det);
   }
@@ -17047,7 +17074,7 @@ function openLibBrowser(aba) {
         COLS.map(([c]) => c === 'id' ? h('td', { class: 'n muted' }, String(f.id))
           : c === 'name' ? h('td', {}, h('a', { href: '#', onclick: (e) => { e.preventDefault(); libBrowse.open = isOpen ? null : key; draw(); } }, (isOpen ? '▾ ' : '▸ ') + f.name),
             f.origem === 'planilha' ? h('span', { class: 'lb-tag', title: 'Da User Library da planilha original: só leitura; use ⧉ para uma cópia editável' }, 'planilha')
-              : f.origem === 'padrao' ? h('span', { class: 'lb-tag br', title: `Biblioteca brasileira padrão do app (${f.fonte}): só leitura; use ⧉ para uma cópia editável` }, 'padrão BR') : null)
+              : f.origem === 'padrao' ? h('span', { class: 'lb-tag br', title: `Biblioteca personalizada (${f.fonte}): só leitura; use ⧉ para uma cópia editável` }, 'personalizada') : null)
           : h('td', { class: 'n' }, typeof f.row[c] === 'number' ? fmt(f.row[c], c === 0 ? 0 : 1) : '–')),
         h('td', { class: 'acts' }, acts)));
       if (isOpen) tb.append(h('tr', { class: 'lb-open' }, h('td', { colspan: COLS.length + 1 }, detail(f))));
@@ -17057,8 +17084,7 @@ function openLibBrowser(aba) {
         h('thead', {}, h('tr', {}, COLS.map(([c, l, u]) => h('th', { class: c === 'name' ? '' : 'n', title: 'Ordenar', onclick: () => { libBrowse.dir = libBrowse.sort === c ? -libBrowse.dir : 1; libBrowse.sort = c; draw(); } },
           l + (libBrowse.sort === c ? (libBrowse.dir > 0 ? ' ▴' : ' ▾') : ''), u ? h('div', { class: 'u' }, u) : null)), h('th', {}))), tb))
         : h('p', { class: 'note' }, 'Nenhum alimento com esse filtro.'),
-      h('p', { class: 'note small' }, `${rows.length} de ${list().length} alimentos. Valores na MS (a MS em % da matéria natural). Clique no nome para ver a composição completa e nos títulos para ordenar.` +
-        (libBrowse.aba === 'usuario' ? ' Os marcados "padrão BR" (alimentos brasileiros do RLM/Tortuga, NRC 2001 e Valadares) e "planilha" vêm com o app e são só de leitura (⧉ faz uma cópia editável); os demais foram criados ou importados neste aparelho e vão junto quando você salva um cenário.' : '')));
+      libBrowse.aba === 'usuario' ? h('p', { class: 'note small' }, `Biblioteca personalizada: ${BR_LIB.length} alimentos brasileiros (RLM/Tortuga 2009, NRC 2001 e Valadares 2002), os ${LIB.filter((f) => f.user && !f.br).length} da User Library da planilha e os que você criar ou importar.`) : null);
     userBtns.hidden = origem.hidden = libBrowse.aba !== 'usuario';
   }
   const tabs = h('div', { class: 'lb-tabs' });
@@ -17075,7 +17101,7 @@ function openLibBrowser(aba) {
   const tipo = h('select', { class: 'scen-search', onchange: (e) => { libBrowse.tipo = e.target.value; draw(); } },
     [['', 'Todos os tipos'], ['vol', 'Volumosos'], ['conc', 'Concentrados'], ['min', 'Minerais e aditivos']].map(([v, t]) => h('option', { value: v, selected: libBrowse.tipo === v }, t)));
   const origem = h('select', { class: 'scen-search', onchange: (e) => { libBrowse.origem = e.target.value; draw(); } },
-    [['', 'Todas as origens'], ['padrao', 'Padrão BR'], ['planilha', 'Planilha'], ['app', 'Criados ou importados']].map(([v, t]) => h('option', { value: v, selected: libBrowse.origem === v }, t)));
+    [['', 'Todas as origens'], ['padrao', 'Biblioteca personalizada'], ['planilha', 'Planilha'], ['app', 'Criados ou importados']].map(([v, t]) => h('option', { value: v, selected: libBrowse.origem === v }, t)));
   dlg.innerHTML = '';
   dlg.append(h('div', { class: 'fe' },
     h('div', { class: 'fe-head' }, h('h2', {}, 'Bibliotecas de alimentos'), h('button', { class: 'x', title: 'Fechar', onclick: close }, '×')),
@@ -17691,7 +17717,7 @@ function buildPrintHead() {
       h('div', { class: 'ph-meta' }, `Emitido em ${d.toLocaleDateString('pt-BR')} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`, h('br'),
         'BCNRM 2016 (NASEM) · versão web', lic ? h('br') : null, lic || null)),
     h('div', { class: 'ph-animal' }, fields.filter((a1) => document.querySelector(`#inputs [data-a1="${a1}"]`) && !document.querySelector(`#inputs [data-field="${a1}"]`)?.classList.contains('na'))
-      .map((a1) => h('div', {}, h('span', {}, lbl(a1)), h('b', {}, val(a1))))));
+      .map((a1) => h('div', {}, h('span', {}, lbl(a1)), h('b', {}, val(a1)))), aditivosTxt() ? h('div', {}, h('span', {}, 'Outros aditivos'), h('b', {}, aditivosTxt())) : null));
 }
 function preparePrint(mode) {
   document.body.classList.remove('print-tech', 'print-field');
@@ -17908,6 +17934,7 @@ function load(st) {
   state.adapt = { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false, ...(st.adapt || {}) }; adaptResult = null;
   renderAdapt(); renderAdaptBanner();
   state.compare = Array.isArray(st.compare) ? st.compare : []; renderCompare();
+  state.aditivos = Array.isArray(st.aditivos) ? st.aditivos.filter((k) => ADITIVOS.some((a) => a[0] === k)) : [];
   state.sens = { v: 'cms', feed: 0, ...(st.sens || {}) }; renderSens();
   const cc = $('#cmp-card'); if (cc && !cc.dataset.wired) { cc.dataset.wired = 1; cc.addEventListener('toggle', () => { if (cc.open && refreshCompare.stale) refreshCompare(); }); }
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
