@@ -176,6 +176,15 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
 .ident-grid input:focus { outline: 2px solid var(--accent-2); border-color: var(--accent); }
 @media (max-width: 640px) { .ident-grid { grid-template-columns: 1fr; } }
 .print-only { display: none; }
+/* alertas */
+table.alerts { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.alerts th, table.alerts td { padding: 5px 8px; border-bottom: 1px solid #f0efe9; text-align: left; vertical-align: top; }
+table.alerts td.n, table.alerts th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+table.alerts thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+table.alerts td:nth-child(2) b { display: block; } table.alerts td:nth-child(2) small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+table.alerts .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; }
+tr.al0 .dot { background: #3b8a4f; } tr.al1 .dot { background: #d79a1c; } tr.al2 .dot { background: #c2412d; }
+tr.al2 td:nth-child(2) small { color: #9c2f1f; }
 /* fabricação */
 .mix-top { display: flex; gap: 14px 22px; flex-wrap: wrap; align-items: end; margin-bottom: 10px; }
 .mix-top label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -206,6 +215,8 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   .lim-note { display: none; }
   .mix-top input, .mix-top select { border: 0; padding: 0; width: auto; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; }
   #mix-card { break-inside: avoid; }
+  #alerts-card { break-inside: avoid; }
+  table.alerts { font-size: 10px; } table.alerts small { font-size: 9px !important; } table.alerts .dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   /* relatório de campo: só o cabeçalho e o bloco #print-field */
   body.print-field main > aside, body.print-field .right > *:not(#print-field) { display: none !important; }
   body.print-tech #print-field { display: none !important; }
@@ -305,6 +316,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <div id="print-field" class="print-only"></div>
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
+    <section class="panel card" id="alerts-card"><h2>Alertas da dieta</h2><div id="alerts"></div></section>
     <details class="panel card opt-card" id="dmr-card"><summary><h2>Consumo de MS requerido (DMR)</h2><span class="hint">quanto comer para atingir o GMD desejado</span></summary><div id="dmr"></div></details>
     <details class="panel card opt-card" id="tab-card"><summary><h2>Tabelas de exigências</h2><span class="hint">as tabelas T1.1 a T3.2 do NASEM, geradas para o seu cenário</span></summary><div id="tables"></div></details>
   </div>
@@ -15253,7 +15265,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15267,7 +15279,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15464,6 +15476,65 @@ function renderMinerals() {
 }
 
 
+// ------------------------------------------------------------------ alertas nutricionais
+const MIN_COLS = ['Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF', 'AG'];
+function dietChecks() {
+  const R = (a1) => { const v = get('Reports', a1); return typeof v === 'number' && Number.isFinite(v) ? v : null; };
+  const out = []; // [nível 0 ok / 1 atenção / 2 risco, item, valor, referência, comentário]
+  const add = (lvl, item, val, ref, msg, tela = false) => out.push({ lvl, item, val, ref, msg, tela });
+  const imp = +state.inputs.D5 === 2, mu = imp ? 'lb' : 'kg';
+  // desempenho
+  const me = R('D16'), mp = R('D17'), alvo = numOr(+state.inputs.D89, 0);
+  if (me !== null && mp !== null) {
+    const g = Math.min(me, mp);
+    if (+state.inputs.D7 === 1 && alvo > 0) add(g < alvo - 0.02 ? 1 : 0, 'GMD previsto × desejado', `${fmt(g, 2)} / ${fmt(alvo, 2)} ${mu}/d`, '≥ desejado', g < alvo - 0.02 ? `Faltam ${fmt(alvo - g, 2)} ${mu}/d para a meta: aumente a energia (densidade ou consumo).` : 'A dieta atende à meta de ganho.');
+    add(mp < me ? 1 : 0, 'Nutriente limitante', mp < me ? 'proteína (PM)' : 'energia (EM)', 'energia', mp < me ? `A PM limita o ganho (${fmt(mp, 2)} contra ${fmt(me, 2)} pela EM): falta proteína.` : 'Normal: a energia define o ganho.', true);
+  }
+  // consumo
+  const cms = R('I16'), prev = R('I17');
+  if (cms !== null && prev > 0) { const r = cms / prev * 100; add(r > 110 || r < 85 ? 2 : r > 105 || r < 90 ? 1 : 0, 'CMS real / previsto', fmt(r, 0) + '%', '90–105%', r > 105 ? 'Consumo acima do previsto pelo modelo: confirme com a leitura de cocho.' : r < 90 ? 'Consumo bem abaixo do previsto: o desempenho pode ser subestimado.' : 'Consumo coerente com o previsto.'); }
+  // fibra e fermentação
+  const pe = R('D32'), ph = R('D33'), am = R('D29'), ee = R('D24'), vol = R('D22');
+  if (pe !== null) add(pe < 8 ? 2 : pe < 13 ? 1 : 0, 'FDN fisicamente efetiva', fmt(pe, 1) + '% MS', '≥ 13% (mín. 8%)', pe < 8 ? 'Risco alto de acidose e de baixa ruminação.' : pe < 13 ? 'Pouca fibra efetiva: exige boa adaptação, aditivo e manejo de cocho.' : 'Fibra efetiva adequada.');
+  if (ph !== null) add(ph < 5.6 ? 2 : ph < 5.8 ? 1 : 0, 'pH ruminal estimado', fmt(ph, 2), '≥ 5,8', ph < 5.6 ? 'pH abaixo de 5,6: acidose subaguda provável.' : ph < 5.8 ? 'pH limítrofe para acidose subaguda.' : 'pH estimado adequado.');
+  if (am !== null) add(am > 65 ? 2 : am > 50 ? 1 : 0, 'Amido', fmt(am, 1) + '% MS', '≤ 50%', am > 50 ? 'Amido alto: fermentação rápida; adapte os animais de forma gradual.' : 'Amido dentro do usual.');
+  if (ee !== null) add(ee > 7 ? 2 : ee > 6 ? 1 : 0, 'Extrato etéreo', fmt(ee, 1) + '% MS', '≤ 6%', ee > 6 ? 'Gordura alta: pode reduzir a digestão da fibra e o consumo.' : 'Gordura dentro do limite.');
+  // proteína e nitrogênio
+  const bpdr = R('I33');
+  if (bpdr !== null) add(bpdr < 0 ? 2 : 0, 'Balanço de PDR', fmt(bpdr * (imp ? 1 : 1000), 0) + (imp ? ' lb/d' : ' g/d'), '≥ 0', bpdr < 0 ? 'Falta N no rúmen: a síntese microbiana fica limitada.' : 'N ruminal suficiente.');
+  const ure = state.diet.reduce((a, f) => a + (/ur[eé]i?a/i.test(f.name) ? +f.pct || 0 : 0), 0);
+  if (ure > 0) add(ure > 1.5 ? 2 : ure > 1.0 + 1e-6 ? 1 : 0, 'Ureia', fmt(ure, 2) + '% MS', '≤ 1%', ure > 1 ? 'Ureia acima de 1% da MS: risco de intoxicação, sobretudo sem adaptação.' : 'Ureia dentro do limite usual.');
+  // minerais
+  const dmiKg = cms !== null ? cms / (imp ? 2.20462 : 1) : null;
+  const sG = R('W30');
+  if (!imp && sG !== null && dmiKg > 0) { const s = sG / (dmiKg * 10), lim = vol !== null && vol >= 40 ? 0.5 : 0.3; add(s > lim ? 2 : s > lim * 0.85 ? 1 : 0, 'Enxofre (S)', fmt(s, 2) + '% MS', `≤ ${fmt(lim, 1)}%`, s > lim ? 'Acima do máximo tolerável: risco de polioencefalomalácia.' : s > lim * 0.85 ? 'Perto do máximo tolerável (atenção a DDGS e à água).' : 'Enxofre dentro do limite.'); }
+  const ca = R('Q30'), p = R('R30');
+  if (ca !== null && p > 0) { const r = ca / p; add(r < 1 ? 2 : r < 1.5 ? 1 : 0, 'Relação Ca:P', fmt(r, 2) + ':1', '≥ 1,5:1', r < 1 ? 'Ca:P abaixo de 1: risco de cálculo urinário em machos.' : r < 1.5 ? 'Ca:P baixa: prefira 1,5 a 2:1.' : 'Relação adequada.'); }
+  const falt = [], pouco = [];
+  for (const c of MIN_COLS) {
+    const f = R(c + '30'), e = R(c + '37'); if (f === null || !(e > 0)) continue;
+    const nm = String(get('Reports', c + '6')), r = f / e;
+    if (r < 0.9) falt.push(`${nm} ${fmt(r * 100, 0)}%`); else if (r < 1) pouco.push(`${nm} ${fmt(r * 100, 0)}%`);
+  }
+  add(falt.length ? 2 : pouco.length ? 1 : 0, 'Minerais e vitaminas', falt.length + pouco.length ? `${falt.length + pouco.length} abaixo` : 'todos atendidos', '≥ 100% da exigência',
+    falt.length + pouco.length ? 'Abaixo da exigência: ' + falt.concat(pouco).join(', ') + '. Ajuste o núcleo mineral ou a suplementação.' : 'Todas as exigências atendidas.');
+  return out;
+}
+function renderAlerts() {
+  const root = $('#alerts'); if (!root) return;
+  const ck = dietChecks();
+  const n2 = ck.filter((c) => c.lvl === 2).length, n1 = ck.filter((c) => c.lvl === 1).length;
+  const LV = ['ok', 'atenção', 'risco'];
+  root.innerHTML = '';
+  root.append(
+    h('p', { class: 'note ' + (n2 ? 'bad' : n1 ? '' : 'ok') }, n2 || n1 ? `${n2} ponto(s) de risco e ${n1} de atenção.` : 'Nenhum ponto de atenção.'),
+    h('div', { class: 'scroll' }, h('table', { class: 'alerts' },
+      h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Item'), h('th', { class: 'n' }, 'Valor'), h('th', { class: 'n' }, 'Referência'))),
+      h('tbody', {}, ck.sort((a, b) => b.lvl - a.lvl).map((c) => h('tr', { class: 'al' + c.lvl + (c.tela ? ' lim-note' : '') },
+        h('td', {}, h('span', { class: 'dot', title: LV[c.lvl] })), h('td', {}, h('b', {}, c.item), h('small', {}, c.msg)), h('td', { class: 'n' }, c.val), h('td', { class: 'n' }, c.ref)))))),
+    h('p', { class: 'note small' }, 'Referências práticas para bovinos de corte em confinamento (NASEM, 2016, e recomendações usuais de campo). Ajuste conforme o sistema e o histórico da fazenda.'));
+}
+
 // ------------------------------------------------------------------ otimizador (aba Optimizer + Solver)
 const OBJECTIVES = [
   [1, 'Minimizar o custo da dieta ($/d)'],
@@ -15472,15 +15543,32 @@ const OBJECTIVES = [
   [4, 'Minimizar a PB da dieta (%MS)'],
 ];
 const CONS_PT = {
-  16: 'CMS real', 17: 'GMD', 18: 'Produto permitido pela EM', 19: 'Produto permitido pela PM',
+  16: 'CMS real', 17: 'GMD (equação empírica)', 18: 'Produto permitido pela EM', 19: 'Produto permitido pela PM',
   20: 'Custo / produto permitido pela EM', 21: 'NDT da dieta', 22: 'EM da dieta', 23: 'ELm da dieta', 24: 'ELg da dieta',
   25: 'EM ingerida', 26: 'PB da dieta', 27: 'PDR da dieta', 28: 'Balanço de PDR', 29: 'PM da dieta',
   30: 'Ca da dieta', 31: 'P da dieta', 32: 'Ca da dieta', 33: 'P da dieta', 34: 'Relação Ca:P',
 };
-const CONS_NOTE = { 20: 'Na planilha esta linha se chama "|MP − ME|/ME allowable, %", mas a fórmula calcula custo ÷ produto permitido pela EM.' };
+const CONS_NOTE = { 17: 'Ganho pela equação empírica da ELg (NRC), igual à planilha. Para o ganho mostrado nos Resultados, use "GMD previsto" nas restrições adicionais.', 20: 'Na planilha esta linha se chama "|MP − ME|/ME allowable, %", mas a fórmula calcula custo ÷ produto permitido pela EM.' };
 let optResult = null, optBusy = false;
 const optUnit = (r) => { if (r === 20) return '$/' + (+state.inputs.D5 === 2 ? 'lb' : 'kg'); const a = String(engOpt.get('Optimizer', 'A' + r)); const i = a.lastIndexOf(','); return i >= 0 ? a.slice(i + 1).trim().replace('%DM', '%MS').replace('%CP', '%PB') : (r === 34 ? '' : ''); };
 const numOr = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+// restrições adicionais (não existem na planilha): calculadas sobre o motor do otimizador
+const XCONS = [
+  { k: 'gmd', label: 'GMD previsto (menor entre EM e PM)', unit: '', d: 2, ph: ['', ''], fn: (v) => Math.min(v('Reports', 'D16'), v('Reports', 'D17')), tip: 'É o ganho mostrado nos Resultados. Use aqui a meta de ganho.' },
+  { k: 'fdnfe', label: 'FDNfe', unit: '%MS', d: 1, ph: [13, ''], fn: (v) => v('Reports', 'D32'), tip: 'FDN fisicamente efetiva. Mínimo de referência para alto grão: 8 a 13% da MS, conforme o manejo.' },
+  { k: 'amido', label: 'Amido', unit: '%MS', d: 1, ph: ['', 55], fn: (v) => v('Reports', 'D29') },
+  { k: 'ee', label: 'Extrato etéreo', unit: '%MS', d: 1, ph: ['', 6], fn: (v) => v('Reports', 'D24'), tip: 'Acima de 6–7% da MS a gordura reduz a digestão da fibra.' },
+  { k: 'cms', label: 'CMS real / previsto', unit: '%', d: 1, ph: [95, 100], fn: (v) => (v('Optimizer', 'B16') / v('Reports', 'I17')) * 100, tip: 'Mantém o consumo da solução perto do consumo previsto pelo modelo.' },
+  { k: 'ca', label: 'Ca fornecido / exigido', unit: '%', d: 0, ph: [100, ''], fn: (v) => (v('Reports', 'Q30') / v('Reports', 'Q37')) * 100 },
+  { k: 'p', label: 'P fornecido / exigido', unit: '%', d: 0, ph: [100, ''], fn: (v) => (v('Reports', 'R30') / v('Reports', 'R37')) * 100 },
+  { k: 'cap', label: 'Relação Ca:P', unit: ':1', d: 2, ph: [1.5, ''], fn: (v) => v('Reports', 'Q30') / v('Reports', 'R30'), tip: 'Ca:P abaixo de 1:1 favorece cálculo urinário em machos.' },
+];
+const xget = (e, eng) => { try { const r = e.fn((a, b) => eng.get(a, b)); return Number.isFinite(r) ? r : null; } catch (_) { return null; } };
+function activeExtra() {
+  const x = state.opt.extra || {};
+  return XCONS.filter((e) => x[e.k] && (x[e.k].min != null || x[e.k].max != null))
+    .map((e) => ({ key: e.k, label: e.label, lo: x[e.k].min ?? -Infinity, hi: x[e.k].max ?? Infinity, fn: (v) => { const r = e.fn(v); return Number.isFinite(r) ? r : 0; } }));
+}
 function optConfig() {
   const imperial = +state.inputs.D5 === 2;
   const start = []; const feedMin = {}, feedMax = {};
@@ -15490,7 +15578,7 @@ function optConfig() {
     if (f && f.min !== undefined && f.min !== null && f.min !== '') feedMin[5 + i] = +f.min;
     if (f && f.max !== undefined && f.max !== null && f.max !== '') feedMax[5 + i] = +f.max;
   }
-  return { objective: state.opt.objective, start, feedMin, feedMax, consMin: state.opt.consMin, consMax: state.opt.consMax };
+  return { objective: state.opt.objective, start, feedMin, feedMax, consMin: state.opt.consMin, consMax: state.opt.consMax, extra: activeExtra() };
 }
 function prepOpt() { apply(engOpt); applyOptimizerSettings(engOpt, optConfig()); }
 function numInput(value, placeholder, onchange) {
@@ -15511,6 +15599,17 @@ function renderOptimizer() {
       h('td', {}, numInput(f.max, 'livre', (v) => { f.max = v; optResult = null; refreshOptimizer(); save(); })),
       h('td', { class: 'n', 'data-of': 'cur' + i }), h('td', { class: 'n sol', 'data-of': 'sol' + i }), h('td', { class: 'n sol', 'data-of': 'pct' + i })));
   });
+  if (!state.opt.extra) state.opt.extra = {};
+  const xtb = h('tbody', {});
+  for (const e of XCONS) {
+    const cur = state.opt.extra[e.k] || {};
+    const setX = (side) => (v) => { const o = { ...(state.opt.extra[e.k] || {}) }; if (v === null) delete o[side]; else o[side] = v; state.opt.extra[e.k] = o; optResult = null; refreshOptimizer(); save(); };
+    xtb.append(h('tr', {},
+      h('th', { title: e.tip || '' }, e.label + (e.tip ? ' *' : ''), ' ', h('em', {}, e.k === 'gmd' ? (+state.inputs.D5 === 2 ? 'lb/d' : 'kg/d') : e.unit)),
+      h('td', {}, numInput(cur.min, e.ph[0] === '' ? '—' : 'ex. ' + fmt(e.ph[0], e.d), setX('min'))),
+      h('td', {}, numInput(cur.max, e.ph[1] === '' ? 'livre' : 'ex. ' + fmt(e.ph[1], e.d), setX('max'))),
+      h('td', { class: 'n', 'data-ox': 'cur' + e.k }), h('td', { class: 'n sol', 'data-ox': 'sol' + e.k })));
+  }
   const ctb = h('tbody', {});
   for (const r of CONS_ROWS) {
     const dMin = base('Optimizer', 'C' + r), dMax = base('Optimizer', 'D' + r);
@@ -15525,7 +15624,7 @@ function renderOptimizer() {
       h('label', {}, 'Objetivo ', objSel),
       h('button', { id: 'btn-opt', class: 'primary', onclick: runOptimizer }, 'Otimizar'),
       h('button', { id: 'btn-opt-apply', onclick: applyOptimized, disabled: true }, 'Usar esta solução na dieta'),
-      h('button', { onclick: () => { state.opt.consMin = {}; state.opt.consMax = {}; state.diet.forEach((f) => { delete f.min; delete f.max; }); optResult = null; renderOptimizer(); refreshOptimizer(); save(); } }, 'Limpar limites')),
+      h('button', { onclick: () => { state.opt.consMin = {}; state.opt.consMax = {}; state.opt.extra = {}; state.diet.forEach((f) => { delete f.min; delete f.max; }); optResult = null; renderOptimizer(); refreshOptimizer(); save(); } }, 'Limpar limites')),
     h('p', { id: 'opt-status', class: 'note' }),
     h('div', { class: 'cols' },
       h('section', {}, h('h3', {}, 'Alimentos'),
@@ -15537,7 +15636,12 @@ function renderOptimizer() {
         h('div', { class: 'scroll' }, h('table', { class: 'opt', id: 'opt-cons' },
           h('thead', {}, h('tr', {}, h('th', {}, 'Variável'), h('th', {}, 'Mín.'), h('th', {}, 'Máx.'), h('th', { class: 'n' }, 'Atual'), h('th', { class: 'n' }, 'Solução'))),
           ctb)),
-        h('p', { class: 'note small' }, '* ', CONS_NOTE[20]))),
+        h('p', { class: 'note small' }, '* ', CONS_NOTE[20]),
+        h('h3', {}, 'Restrições adicionais'),
+        h('div', { class: 'scroll' }, h('table', { class: 'opt', id: 'opt-xcons' },
+          h('thead', {}, h('tr', {}, h('th', {}, 'Variável'), h('th', {}, 'Mín.'), h('th', {}, 'Máx.'), h('th', { class: 'n' }, 'Atual'), h('th', { class: 'n' }, 'Solução'))),
+          xtb)),
+        h('p', { class: 'note small' }, 'Só entram no cálculo as que tiverem valor. Os números em cinza são sugestões de referência.'))),
   );
   refreshOptimizer();
 }
@@ -15556,6 +15660,16 @@ function refreshOptimizer() {
     const c = $(`[data-oc="cur${r}"]`), s = $(`[data-oc="sol${r}"]`);
     if (c) { c.textContent = fmt(cur[r], d); c.className = 'n ' + okCls(cur[r], r); }
     if (s) { s.textContent = sol ? fmt(sol[r], d) : ''; s.className = 'n sol ' + (sol ? okCls(sol[r], r) : ''); }
+  }
+  const xs = state.opt.extra || {};
+  for (const e of XCONS) {
+    const c = $(`[data-ox="cur${e.k}"]`), s = $(`[data-ox="sol${e.k}"]`); if (!c) continue;
+    const lo = xs[e.k]?.min ?? -Infinity, hi = xs[e.k]?.max ?? Infinity;
+    const bad = (v) => (v === null || v < lo - 1e-6 * Math.max(1, Math.abs(lo)) || v > hi + 1e-6 * Math.max(1, Math.abs(hi)) ? 'neg' : '');
+    const v = xget(e, engOpt); c.textContent = v === null ? 'n/d' : fmt(v, e.d); c.className = 'n ' + bad(v);
+    const j = optResult && optResult.g && optResult.extraKeys ? optResult.extraKeys.indexOf(e.k) : -1;
+    const sv = j >= 0 ? optResult.g[CONS_ROWS.length + j] : null;
+    s.textContent = sv === null ? '' : fmt(sv, e.d); s.className = 'n sol ' + (sv === null ? '' : bad(sv));
   }
   const total = optResult ? optResult.amounts.reduce((a, v) => a + v, 0) : 0;
   state.diet.forEach((f, i) => {
@@ -15582,7 +15696,9 @@ function runOptimizer() {
     let res;
     try {
       apply(engOpt);
-      res = optimizeDiet(engOpt, optConfig());
+      const cfg = optConfig();
+      res = optimizeDiet(engOpt, cfg);
+      res.extraKeys = cfg.extra.map((e) => e.key);
     } catch (e) { res = { status: 13, message: String(e && e.message || e) }; }
     optBusy = false;
     $('#btn-opt').disabled = false;
@@ -16075,6 +16191,7 @@ function update() {
     refreshInputs();
     refreshDiet();
     renderResults();
+    renderAlerts();
     refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
@@ -16091,6 +16208,7 @@ function load(st) {
   state.mix = { lote: 1000, animais: null, modo: 'total', ...(st.mix || {}) };
   renderMixControls();
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
+  if (!state.opt.extra) state.opt.extra = {};
   optResult = null; dmrResult = null; tabResult = null;
   renderInputs(); renderDiet(); renderDMR(); renderTables(); update();
 }
