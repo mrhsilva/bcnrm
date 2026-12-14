@@ -177,6 +177,14 @@ footer { padding: 0 24px 30px; color: var(--muted); font-size: 12px; }
 .ident-grid input:focus { outline: 2px solid var(--accent-2); border-color: var(--accent); }
 @media (max-width: 640px) { .ident-grid { grid-template-columns: 1fr; } }
 .print-only { display: none; }
+#adapt-banner { position: sticky; top: 0; z-index: 5; background: #fff4d6; border-bottom: 1px solid #e6c766; padding: 8px 16px; display: flex; gap: 12px; align-items: center; justify-content: center; font-size: 13px; }
+#adapt-banner[hidden] { display: none; }
+#adapt-banner button, table.adapt button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+table.adapt tr.sec td { font-weight: 700; color: var(--accent); padding-top: 10px; }
+table.adapt tr.tot td { font-weight: 600; }
+table.adapt tr.acts td { border-bottom: 0; }
+.mix-top label.chk { display: flex; flex-direction: row; align-items: center; gap: 6px; color: var(--ink); }
+.mix-top label.chk input { width: auto; }
 /* alertas */
 table.alerts { border-collapse: collapse; width: 100%; font-size: 13px; }
 table.alerts th, table.alerts td { padding: 5px 8px; border-bottom: 1px solid #f0efe9; text-align: left; vertical-align: top; }
@@ -257,6 +265,8 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   #diet input.pct { width: 50px; }
   #diet input.price { border: 0; padding: 0; background: none; width: 50px; }
   #econ-card { break-inside: avoid; }
+  #adapt-banner, table.adapt tr.acts, #adapt .mix-top button, #adapt label.chk { display: none !important; }
+  #adapt .mix-top input { border: 0; padding: 0; background: none; font-weight: 700; }
   #proj select { border: 0; padding: 0; background: none; font-weight: 700; appearance: none; -webkit-appearance: none; } #econ .mix-top input { border: 0; padding: 0; width: auto; font-weight: 700; }
   #lic-info a { display: none; }
   #diet .tag { display: none; }
@@ -286,6 +296,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
   <button id="btn-print" title="Abre a janela de impressão: escolha &quot;Salvar como PDF&quot;">Salvar PDF</button>
 </header>
 <div id="print-head" class="print-only"></div>
+<div id="adapt-banner" hidden></div>
 <dialog id="pdf-dialog">
   <form method="dialog" class="pdf-box">
     <h2>Salvar relatório em PDF</h2>
@@ -321,6 +332,7 @@ table.mix tfoot td { font-weight: 600; border-bottom: 0; }
     <details class="panel card opt-card" id="opt-card"><summary><h2>Otimizador de dieta</h2><span class="hint">substitui o Solver do Excel · custo mínimo com restrições</span></summary><div id="optimizer"></div></details>
     <section class="panel card"><h2>Resultados</h2><div id="results"></div></section>
     <section class="panel card" id="econ-card"><h2>Custos e indicadores econômicos</h2><div id="econ"></div></section>
+    <details class="panel card opt-card" id="adapt-card"><summary><h2>Dietas de adaptação</h2><span class="hint">escada de volumoso até a dieta final</span></summary><div id="adapt"></div></details>
     <details class="panel card opt-card" id="proj-card"><summary><h2>Projeção do confinamento</h2><span class="hint">dias até o abate, consumo, arrobas e custo do período</span></summary><div id="proj"></div></details>
     <section class="panel card" id="alerts-card"><h2>Alertas da dieta</h2><div id="alerts"></div></section>
     <details class="panel card opt-card" id="dmr-card"><summary><h2>Consumo de MS requerido (DMR)</h2><span class="hint">quanto comer para atingir o GMD desejado</span></summary><div id="dmr"></div></details>
@@ -15271,7 +15283,7 @@ const UNIT_PT = { mo: 'meses', days: 'dias' };
 
 // ------------------------------------------------------------------ estado
 const DIET_ROWS = 22;
-const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+const state = { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs: {}, diet: [], intake: null, opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 
 function defaultState() {
   const inputs = {};
@@ -15285,7 +15297,7 @@ function defaultState() {
     const edited = !L || comp.some((v, j) => (v ?? 0) !== (L.row[j] ?? 0));
     diet.push({ id, name: String(base('Inputs', 'AJ' + r)), pct: base('Inputs', 'AA' + r) || 0, comp, edited });
   }
-  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
+  return { meta: { fazenda: '', dieta: '' }, mix: { lote: 1000, animais: null, modo: 'total' }, econ: { rcIni: 50, rcFin: 55, arroba: null, outros: null }, proj: { consumo: 'prop' }, adapt: { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false }, inputs, diet, intake: base('Inputs', 'AA29'), opt: { objective: 1, consMin: {}, consMax: {}, extra: {} } };
 }
 
 function apply(eng_ = eng) {
@@ -15563,6 +15575,28 @@ function simulateFeedlot() {
   const fator = ref.pred > 0 ? state.intake / ref.pred : 1;
   let bw = pi, day = 0, tMS = 0, tMN = 0, tCost = 0;
   const rows = [];
+  let adaptDays = 0;
+  if (state.adapt?.naProj && !state.adaptBack) {
+    const A = computeAdapt();
+    if (A.ok) {
+      apply(eng2);
+      for (const st of A.stages.filter((x) => x.k !== 'final')) {
+        st.pcts.forEach((p, i) => eng2.set('Inputs', 'AA' + (5 + i), p));
+        let left = st.dias;
+        while (left > 1e-9 && bw < pf) {
+          eng2.set('Inputs', 'D16', bw); eng2.set('Inputs', 'D17', bw);
+          if (age0 > 0) eng2.set('Inputs', 'D12', age0 + day / 30.4);
+          let pr = G('Reports', 'I17'); eng2.set('Inputs', 'AA29', pr); pr = G('Reports', 'I17'); eng2.set('Inputs', 'AA29', pr);
+          const gmd = Math.min(G('Reports', 'D16'), G('Reports', 'D17'));
+          const d = Math.min(left, 7);
+          rows.push({ day, bw, gmd, dmi: G('Reports', 'I16'), cost: numOr(G('Reports', 'I18')), lim: `adapt. ${st.k}` });
+          tMS += G('Reports', 'I16') * d; tMN += numOr(G('Inputs', 'AC27')) * d; tCost += numOr(G('Reports', 'I18')) * d;
+          bw += Math.max(0, gmd) * d; day += d; left -= d; adaptDays += d;
+        }
+      }
+      apply(eng2);
+    }
+  }
   while (bw < pf - 1e-9 && day < 730) {
     let r = evalAt(bw, day, state.intake);
     if (mode === 'prop' && r.pred > 0) r = evalAt(bw, day, r.pred * fator);
@@ -15574,7 +15608,7 @@ function simulateFeedlot() {
     bw += gmd * d; day += d;
   }
   rows.push({ day, bw: pf, end: true });
-  return { ok: day < 730, message: day >= 730 ? 'O ganho é baixo demais: mais de 2 anos para chegar ao peso final.' : '', imp, pi, pf, days: day, tMS, tMN, tCost, rows, gmdMed: (pf - pi) / day, cmsMed: tMS / day, mode };
+  return { ok: day < 730, message: day >= 730 ? 'O ganho é baixo demais: mais de 2 anos para chegar ao peso final.' : '', imp, pi, pf, days: day, tMS, tMN, tCost, rows, gmdMed: (pf - pi) / day, cmsMed: tMS / day, mode, adaptDays };
 }
 function projSummary(r) {
   const e = econData();
@@ -15615,7 +15649,7 @@ function projView(r) {
   const m = r.imp ? 'lb' : 'kg', S = projSummary(r);
   const t = (v) => (r.imp ? fmt(v, 0) + ' lb' : v >= 1000 ? fmt(v / 1000, 2) + ' t' : fmt(v, 0) + ' kg');
   const items = [
-    kv('Dias de confinamento', fmt(r.days, 0), 'dias'),
+    kv('Dias de confinamento', fmt(r.days, 0), r.adaptDays ? `dias (${fmt(r.adaptDays, 0)} de adaptação)` : 'dias'),
     kv('GMD médio do período', fmt(r.gmdMed, 2), m + '/d'),
     kv('CMS médio do período', fmt(r.cmsMed, 2), m + ' MS/d'),
     kv('Consumo total por animal', fmt(r.tMS, 0), m + ' MS'),
@@ -15628,13 +15662,142 @@ function projView(r) {
     S.res !== null ? kv('Resultado sobre as @ produzidas', fmt(S.res, 2), 'R$/animal') : null,
   ];
   const lot = S.n ? h('p', { class: 'note' }, `Lote de ${S.n} animais: ${t(r.tMS * S.n)} de MS e ${t(r.tMN * S.n)} de matéria natural no período` + (r.tCost > 0 ? `; custo total de R$ ${fmt(S.total * S.n, 0)}` : '') + (S.res !== null ? `; resultado de R$ ${fmt(S.res * S.n, 0)}` : '') + '.') : null;
-  const show = r.rows.filter((x, i) => i % 2 === 0 || x.end);
+  const show = r.rows.filter((x, i) => i % 2 === 0 || x.end || String(x.lim).startsWith('adapt'));
   const tbl = h('div', { class: 'scroll' }, h('table', { class: 'mix proj' },
-    h('thead', {}, h('tr', {}, h('th', {}, 'Dia'), h('th', {}, `Peso (${m})`), h('th', {}, `GMD (${m}/d)`), h('th', {}, `CMS (${m}/d)`), h('th', {}, 'Custo (R$/d)'), h('th', { class: 'lim-note' }, 'Limitante'))),
+    h('thead', {}, h('tr', {}, h('th', {}, 'Dia'), h('th', {}, `Peso (${m})`), h('th', {}, `GMD (${m}/d)`), h('th', {}, `CMS (${m}/d)`), h('th', {}, 'Custo (R$/d)'), h('th', {}, 'Limitante / etapa'))),
     h('tbody', {}, show.map((x) => h('tr', {}, h('td', {}, fmt(x.day, 0)), h('td', {}, fmt(x.bw, 0)),
-      h('td', {}, x.end ? 'fim' : fmt(x.gmd, 2)), h('td', {}, x.end ? '' : fmt(x.dmi, 2)), h('td', {}, x.end ? '' : fmt(x.cost, 2)), h('td', { class: 'lim-note' }, x.end ? '' : x.lim))))));
+      h('td', {}, x.end ? 'fim' : fmt(x.gmd, 2)), h('td', {}, x.end ? '' : fmt(x.dmi, 2)), h('td', {}, x.end ? '' : fmt(x.cost, 2)), h('td', { class: String(x.lim).startsWith('adapt') ? '' : 'lim-note' }, x.end ? '' : x.lim))))));
   return [h('div', { class: 'kvs' }, items), lot, h('h3', {}, 'Evolução (a cada 2 semanas)'), tbl,
-    h('p', { class: 'note small' }, `GMD da tela (no peso médio): ${fmt(Math.min(numOr(get('Reports', 'D16')), numOr(get('Reports', 'D17'))), 2)} ${m}/d. A simulação não inclui dias de adaptação nem a variação de consumo no início do confinamento.` + (S.arr ? ' @ produzidas = (PF × RC saída − PI × RC entrada) ÷ 15.' : ''))];
+    h('p', { class: 'note small' }, `GMD da tela (no peso médio): ${fmt(Math.min(numOr(get('Reports', 'D16')), numOr(get('Reports', 'D17'))), 2)} ${m}/d. ${r.adaptDays ? `Inclui ${fmt(r.adaptDays, 0)} dias de adaptação com as dietas da escada.` : 'A simulação não inclui dias de adaptação (marque a opção no painel de adaptação para incluir).'}` + (S.arr ? ' @ produzidas = (PF × RC saída − PI × RC entrada) ÷ 15.' : ''))];
+}
+
+// ------------------------------------------------------------------ dietas de adaptação
+let adaptResult = null;
+const isForage = (f) => numOr(f.comp?.[1]) >= 50;
+const isUrea = (f) => /ur[eé]i?a/i.test(f.name);
+const isMineral = (f) => !isForage(f) && !isUrea(f) && numOr(f.comp?.[13]) <= 0; // núcleo, sal, aditivo: sem NDT
+function finalDiet() { const b = state.adaptBack; return b ? { diet: b.diet, intake: b.intake } : { diet: state.diet, intake: state.intake }; }
+// %MS de cada alimento numa etapa com fração de volumoso F (%MS): volumosos e concentrados mantêm as proporções entre si,
+// minerais ficam fixos no nível da dieta final, ureia acompanha o concentrado
+function stagePcts(diet, F) {
+  const pct = diet.map((f) => +f.pct || 0);
+  const fr = diet.map(isForage), mi = diet.map(isMineral);
+  const sumF = pct.reduce((a, v, i) => a + (fr[i] ? v : 0), 0), sumM = pct.reduce((a, v, i) => a + (mi[i] ? v : 0), 0);
+  const sumC = 100 - sumF - sumM;
+  const C = Math.max(0, 100 - F - sumM);
+  return pct.map((v, i) => (mi[i] ? v : fr[i] ? (sumF > 0 ? v * F / sumF : 0) : (sumC > 0 ? v * C / sumC : 0)));
+}
+function adaptSetup() {
+  const fin = finalDiet(), a = state.adapt;
+  const Ffin = fin.diet.reduce((s, f) => s + (isForage(f) ? +f.pct || 0 : 0), 0);
+  const n = Math.max(1, Math.min(6, Math.round(+a.etapas || 3))), F0 = +a.volIni > 0 ? +a.volIni : 40;
+  const dias = String(a.dias || '7').split(/[;, ]+/).map(Number).filter((v) => v > 0);
+  return { fin, Ffin, n, F0, dias: Array.from({ length: n }, (_, k) => dias[k] ?? dias[dias.length - 1] ?? 7) };
+}
+function evalStage(eng2, pcts, bw) {
+  eng2.set('Inputs', 'D16', bw); eng2.set('Inputs', 'D17', bw);
+  pcts.forEach((p, i) => eng2.set('Inputs', 'AA' + (5 + i), p));
+  const G = (sh, a1) => numOr(eng2.get(sh, a1), NaN);
+  let pred = G('Reports', 'I17');
+  if (pred > 0) { eng2.set('Inputs', 'AA29', pred); pred = G('Reports', 'I17'); eng2.set('Inputs', 'AA29', pred); }
+  const R = (a1) => G('Reports', a1);
+  return { dmi: R('I16'), mn: G('Inputs', 'AC27'), ndt: R('I20'), pb: R('D23'), elg: R('I23'), fdnfe: R('D32'), amido: R('D29'), ph: R('D33'),
+    gmd: Math.min(R('D16'), R('D17')), cost: numOr(R('I18')), mnFeed: pcts.map((_, i) => G('Reports', 'G' + (40 + i))) };
+}
+function computeAdapt() {
+  const S = adaptSetup();
+  if (S.F0 <= S.Ffin + 0.5) return { ok: false, message: `O volumoso da 1ª dieta (${fmt(S.F0, 0)}%) precisa ser maior que o da dieta final (${fmt(S.Ffin, 1)}% da MS).` };
+  if (!S.fin.diet.some(isForage)) return { ok: false, message: 'A dieta não tem volumoso (alimentos com 50% ou mais de volumoso).' };
+  const eng2 = engAux; apply(eng2);
+  S.fin.diet.forEach((f, i) => eng2.set('Inputs', 'AA' + (5 + i), f.pct));
+  const bw = +state.inputs.D16;
+  const stages = [];
+  for (let k = 0; k < S.n; k++) {
+    const F = S.F0 - (S.F0 - S.Ffin) * k / S.n;
+    const pcts = stagePcts(S.fin.diet, F);
+    stages.push({ k: k + 1, F, dias: S.dias[k], pcts, ...evalStage(eng2, pcts, bw) });
+  }
+  const finP = S.fin.diet.map((f) => +f.pct || 0);
+  stages.push({ k: 'final', F: S.Ffin, dias: null, pcts: finP, ...evalStage(eng2, finP, bw) });
+  return { ok: true, stages, diet: S.fin.diet, bw, totalDias: S.dias.reduce((a, v) => a + v, 0) };
+}
+function renderAdapt() {
+  const root = $('#adapt'); if (!root) return;
+  root.innerHTML = '';
+  const a = state.adapt;
+  const inp = (key, ph, w = 90) => h('input', { type: key === 'dias' ? 'text' : 'number', min: 0, step: 'any', value: a[key] ?? '', placeholder: ph, style: `width:${w}px`, oninput: (e) => { state.adapt[key] = e.target.value === '' ? null : (key === 'dias' ? e.target.value : +e.target.value); save(); adaptStale(); } });
+  root.append(
+    h('p', { class: 'note' }, 'Monta a "escada" de adaptação ao alto concentrado a partir da dieta final: o volumoso cai em degraus iguais até a dieta final. Volumosos e concentrados mantêm as proporções entre si; núcleo mineral e aditivos (alimentos sem NDT) ficam no nível da dieta final; a ureia acompanha o concentrado. O consumo de cada etapa é o previsto pelo modelo no peso de entrada.'),
+    h('div', { class: 'mix-top' },
+      h('label', {}, 'Nº de dietas de adaptação', inp('etapas', '3', 80)),
+      h('label', {}, 'Volumoso na 1ª dieta (% MS)', inp('volIni', '40', 80)),
+      h('label', {}, 'Dias de cada dieta (ex.: 7, 7, 7)', inp('dias', '7', 140)),
+      h('label', {}, h('span', {}, ' '), h('button', { class: 'primary', onclick: runAdapt }, 'Gerar adaptação')),
+      h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: !!a.naProj, onchange: (e) => { state.adapt.naProj = e.target.checked; save(); projStale(); } }), ' Incluir a adaptação na projeção do confinamento')),
+    h('p', { id: 'adapt-status', class: 'note' }),
+    h('div', { id: 'adapt-out' }));
+  if (state.adaptBack) $('#adapt-status').textContent = `A tela mostra uma etapa da adaptação. A escada é gerada a partir da dieta final guardada.`;
+}
+function adaptStale() { if (!adaptResult) return; adaptResult = null; const o = $('#adapt-out'); if (o) o.innerHTML = ''; const st = $('#adapt-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Gere a adaptação de novo.'; } }
+function runAdapt() {
+  let r; try { r = computeAdapt(); } catch (e) { r = { ok: false, message: String(e && e.message || e) }; }
+  adaptResult = r.ok ? r : null;
+  const st = $('#adapt-status'), out = $('#adapt-out'); out.innerHTML = '';
+  if (!r.ok) { st.className = 'note bad'; st.textContent = r.message; return; }
+  st.className = 'note ok'; st.textContent = `${r.stages.length - 1} dietas de adaptação, ${fmt(r.totalDias, 0)} dias até a dieta final.`;
+  out.append(...adaptView(r, true));
+}
+function adaptView(r, screen) {
+  const m = +state.inputs.D5 === 2 ? 'lb' : 'kg';
+  const lab = (s) => (s.k === 'final' ? 'Final' : `Dieta ${s.k}`);
+  const head = h('tr', {}, h('th', {}, ''), r.stages.map((s) => h('th', {}, lab(s))));
+  const row = (label, fn, cls) => h('tr', { class: cls || '' }, h('td', {}, label), r.stages.map((s) => h('td', {}, fn(s))));
+  const sec = (t) => h('tr', { class: 'sec' }, h('td', { colspan: r.stages.length + 1 }, t));
+  const rows = [
+    row('Dias', (s) => (s.dias ? fmt(s.dias, 0) : 'até o abate')),
+    row('Volumoso, % MS', (s) => fmt(s.F, 1)),
+    sec('Composição, % MS'),
+    ...r.diet.map((f, i) => row(`${f.id} · ${f.name}`, (s) => fmt(s.pcts[i], 2))),
+    sec(`Fornecimento, ${m} MN por animal por dia`),
+    ...r.diet.map((f, i) => row(`${f.id} · ${f.name}`, (s) => fmt(s.mnFeed[i], 2))),
+    row('Total', (s) => fmt(s.mn, 2), 'tot'),
+    sec('Níveis e desempenho previstos'),
+    row(`CMS previsto, ${m} MS/d`, (s) => fmt(s.dmi, 2)),
+    row('NDT, % MS', (s) => fmt(s.ndt, 1)), row('PB, % MS', (s) => fmt(s.pb, 1)), row('ELg, Mcal/kg', (s) => fmt(s.elg, 2)),
+    row('FDNfe, % MS', (s) => fmt(s.fdnfe, 1)), row('Amido, % MS', (s) => fmt(s.amido, 1)), row('pH ruminal', (s) => fmt(s.ph, 2)),
+    row(`GMD previsto, ${m}/d`, (s) => fmt(s.gmd, 2)),
+    r.stages.some((s) => s.cost > 0) ? row('Custo, R$/animal/dia', (s) => fmt(s.cost, 2)) : null,
+  ];
+  if (screen) rows.push(h('tr', { class: 'acts' }, h('td', {}, ''), r.stages.map((s, j) => h('td', {}, s.k === 'final' ? (state.adaptBack ? h('button', { onclick: restoreFinal }, 'Voltar à final') : '') : h('button', { onclick: () => openStage(r, j) }, 'Abrir na tela')))));
+  return [h('div', { class: 'scroll' }, h('table', { class: 'mix adapt' }, h('thead', {}, head), h('tbody', {}, rows))),
+    h('p', { class: 'note small' }, `Avaliado com ${fmt(r.bw, 0)} ${m} (peso de entrada); na tela, os resultados usam o peso médio entre inicial e final, por isso o GMD difere. "Abrir na tela" troca a dieta da tela por esta etapa para ver todos os resultados, a fabricação e imprimir o relatório; o botão "Voltar à final" desfaz.`)];
+}
+function openStage(r, j) {
+  const s = r.stages[j];
+  if (!state.adaptBack) state.adaptBack = { diet: JSON.parse(JSON.stringify(state.diet)), intake: state.intake, dieta: state.meta.dieta };
+  const base = state.adaptBack;
+  state.diet = base.diet.map((f, i) => ({ ...JSON.parse(JSON.stringify(f)), pct: Math.round(s.pcts[i] * 1e4) / 1e4 }));
+  state.intake = Math.round(s.dmi * 100) / 100;
+  state.meta.dieta = `${base.dieta || 'Dieta'} · adaptação ${s.k}/${r.stages.length - 1} (${fmt(s.dias, 0)} dias)`;
+  afterStageSwitch();
+}
+function restoreFinal() {
+  const b = state.adaptBack; if (!b) return;
+  state.diet = b.diet; state.intake = b.intake; state.meta.dieta = b.dieta; delete state.adaptBack;
+  afterStageSwitch();
+}
+function afterStageSwitch() {
+  const keep = adaptResult;
+  $('#intake').value = state.intake; $('#meta-dieta').value = state.meta.dieta;
+  optResult = null; update.keepAdapt = true; renderDiet(); renderAdaptBanner(); update();
+  renderAdapt();
+  if (keep) { adaptResult = keep; $('#adapt-out').append(...adaptView(keep, true)); }
+}
+function renderAdaptBanner() {
+  const b = $('#adapt-banner'); if (!b) return;
+  b.innerHTML = '';
+  b.hidden = !state.adaptBack;
+  if (state.adaptBack) b.append(h('span', {}, 'A tela mostra uma dieta de adaptação. A dieta final está guardada.'), h('button', { onclick: restoreFinal }, 'Voltar à dieta final'));
 }
 
 // ------------------------------------------------------------------ alertas nutricionais
@@ -16350,6 +16513,14 @@ function buildFieldReport() {
   // fabricação
   const d = mixData();
   pf.append(h('h2', {}, `Fabricação: ${d.conc ? 'mistura do concentrado' : 'mistura da dieta total'}`), mixTable(d), ...mixNotes(d).map((t) => h('p', { class: 'pf-note' }, t)));
+  if (adaptResult && !state.adaptBack) {
+    const r = adaptResult;
+    const st = r.stages.filter((x) => x.k !== 'final');
+    pf.append(h('h2', {}, `Adaptação: ${st.length} dietas em ${fmt(r.totalDias, 0)} dias, depois a dieta acima (${u} MN por animal por dia, consumo previsto na entrada)`), h('table', {},
+      h('thead', {}, h('tr', {}, h('th', {}, 'Ingrediente'), st.map((s) => h('th', {}, s.k === 'final' ? 'Final' : `Dieta ${s.k} · ${fmt(s.dias, 0)} d`)))),
+      h('tbody', {}, r.diet.map((f, i) => h('tr', {}, h('td', {}, `${f.id} · ${f.name}`), st.map((s) => h('td', {}, fmt(s.mnFeed[i], 2)))))),
+      h('tfoot', {}, h('tr', {}, h('td', {}, 'Total (volumoso % MS)'), st.map((s) => h('td', {}, `${fmt(s.mn, 2)} (${fmt(s.F, 0)}%)`))))));
+  }
   if (projResult) {
     const r = projResult, S = projSummary(r), m = r.imp ? 'lb' : 'kg';
     pf.append(h('h2', {}, 'Projeção do confinamento'), h('div', { class: 'pf-perf' },
@@ -16374,6 +16545,7 @@ function update() {
     renderAlerts();
     refreshEcon();
     projStale();
+    if (update.keepAdapt) update.keepAdapt = false; else adaptStale();
     refreshMix();
     refreshOptimizer();
     if (dmrResult) { dmrResult = null; const b = $('#btn-dmr-apply'); if (b) b.disabled = true; const o = $('#dmr-out'); if (o) o.innerHTML = ''; const st = $('#dmr-status'); if (st) { st.className = 'note'; st.textContent = 'Os dados mudaram. Calcule de novo.'; } }
@@ -16393,6 +16565,8 @@ function load(st) {
   renderEconControls();
   state.proj = { consumo: 'prop', ...(st.proj || {}) }; projResult = null;
   renderProj();
+  state.adapt = { etapas: 3, volIni: 40, dias: '7, 7, 7', naProj: false, ...(st.adapt || {}) }; adaptResult = null;
+  renderAdapt(); renderAdaptBanner();
   if (!state.opt) state.opt = { objective: 1, consMin: {}, consMax: {} };
   if (!state.opt.extra) state.opt.extra = {};
   optResult = null; dmrResult = null; tabResult = null;
